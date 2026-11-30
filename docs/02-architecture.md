@@ -32,7 +32,9 @@ Rules to remember:
   every tenant table.
 - Super admin users have `business_id = null` and `is_super_admin = true`. Their
   routes use a separate group without the `tenant` middleware.
-- Emails are unique across the whole platform.
+- Users sign in with an email address or a phone number. Both are unique across the
+  whole platform; either may be empty, never both. Emails are stored lowercase and
+  phone numbers with spaces, dashes and brackets removed (`App\Support\PhoneNumber`).
 
 ## API conventions
 
@@ -43,6 +45,17 @@ Rules to remember:
 - Authentication: Laravel Sanctum personal access tokens for the mobile app.
 - Lists are paginated; the app also supports incremental sync for offline use.
 - Money: store as integer minor units or fixed-precision decimals, never floats.
+
+## Authentication
+
+- `POST /api/v1/auth/login` with `login` (email or phone), `password`, optional
+  `device_name`. Returns `token`, `token_type` and `user`. Limited to 5 attempts
+  per minute per login name and address.
+- `POST /api/v1/auth/logout` revokes the current token.
+- `GET /api/v1/auth/me` returns the signed-in user as `{ "data": { ... } }`.
+- Disabled accounts and users of suspended businesses get 403; wrong credentials 422.
+- The first super admin is created with
+  `php artisan db:seed --class=SuperAdminSeeder` (values come from `.env`).
 
 ## Code style and tests
 
