@@ -1,47 +1,87 @@
-<laravel-boost-guidelines>
-# Laravel Application
+# SuitFlow API: working rules
 
-This repository contains a Laravel application. Complete the following setup before working on the user's request.
+Laravel backend for SuitFlow, a multi-tenant app where suit businesses buy or
+manufacture suits, keep them in a warehouse, issue stock to village
+representatives, and settle accounts with them. The Flutter client lives in the
+`suitflow-app` repository. Work only in the two SuitFlow repos.
 
-## Prerequisites
+Read `README.md` and `docs/` (requirements, architecture, roadmap) before
+changing anything. Keep `docs/` updated as decisions are made, including the
+roadmap tick-boxes.
 
-Verify that PHP and Composer are available:
+## Stack
 
-```sh
-php -v
-composer -V
-```
+- PHP 8.3, Laravel 13, MySQL (Laragon locally, database `suitflow`), Laravel
+  Sanctum tokens.
+- Tests run on SQLite in memory (`phpunit.xml`).
+- Laravel 13 attribute style on models: `#[Fillable([...])]`, `#[Hidden([...])]`.
+  Keep that style.
 
-If either command is unavailable, detect the user's operating system and install the prerequisites with the appropriate command:
+## Multi-tenancy (single database, `business_id` on every tenant table)
 
-macOS:
+- `Business` / `businesses` is the tenant table and is not scoped.
+- Tenant models use the `BelongsToBusiness` trait: it adds the `BusinessScope`
+  global scope, sets `business_id` on create, and refuses writes into another
+  business.
+- The current business lives in `App\Support\Tenancy\TenantContext` (scoped
+  singleton), set by the `tenant` middleware (`SetCurrentBusiness`) from the
+  authenticated user.
+- It fails closed: no tenant means no rows, and creating tenant rows without a
+  business throws `TenantViolationException`.
+- Bypass only explicitly: `TenantContext::withoutTenancy()` for platform tools,
+  `TenantContext::runAs($business, fn)` for jobs and seeders. Queued jobs must
+  carry `business_id`.
+- `User` is deliberately NOT tenant-scoped (it is loaded during authentication).
+  Use `User::forBusiness($business)`. `business_id` and `is_super_admin` are not
+  mass-assignable.
+- Super admin: `users.business_id` is null and `users.is_super_admin` is true.
+  Super admin routes use `auth:sanctum` without the `tenant` middleware.
+- Add composite indexes starting with `business_id` on every tenant table.
 
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/mac/8.5)"
-```
+## API conventions
 
-Windows PowerShell:
+- Versioned under `/api/v1` (`routes/api.php` includes `routes/api/v1.php`).
+- Thin controllers; logic in `app/Services`; validation in FormRequests
+  (`app/Http/Requests/Api/V1`); output through API Resources
+  (`app/Http/Resources/Api/V1`); policies in `app/Policies`.
+- Standard Laravel JSON errors (422 validation, 401, 403). Lists are paginated.
+- Money is integer minor units or fixed decimals, never floats.
+- Stages, commission rules, roles and settings are data, not code. Roles and
+  permissions live in the database, per business, changeable without a release.
 
-```powershell
-Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://php.new/install/windows/8.5'))
-```
+## Authentication (done)
 
-Linux:
+- Sign in with an email OR a phone number (field `login`). Emails are stored
+  lowercase, phone numbers normalised (`App\Support\PhoneNumber`); both unique;
+  either may be empty, never both.
+- `POST /api/v1/auth/login` (`login`, `password`, optional `device_name`;
+  throttled 5 per minute per login and IP) returns `token`, `token_type`,
+  `user`. `POST /api/v1/auth/logout` revokes the current token.
+  `GET /api/v1/auth/me` returns `{data: user}`. Wrong credentials 422; disabled
+  user or suspended business 403.
+- The first super admin comes from `php artisan db:seed --class=SuperAdminSeeder`,
+  reading `SUPER_ADMIN_NAME`, `SUPER_ADMIN_EMAIL`, `SUPER_ADMIN_PASSWORD` from
+  `.env` via `config/suitflow.php`. Never commit real values.
 
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/linux/8.5)"
-```
+## Tests and style
 
-After installation, ask the user to restart their terminal. If the agent needs the restarted shell to continue, ask the user to reopen their terminal and rerun their original prompt.
+- A feature test for every endpoint, and a tenancy test for every tenant model
+  (business A cannot read or write business B).
+- Format with Laravel Pint (`./vendor/bin/pint`). CI runs `pint --test`, so an
+  unformatted file fails the build.
+- Run tests with `php artisan test`.
 
-## Agent Setup
+## Git workflow
 
-Install Laravel Boost from the application root before making application changes:
+- Commit directly to `main` in small commits with conventional messages
+  (`feat:`, `fix:`, `docs:`, `chore:`). Run `git pull --rebase` before each push.
+- After each push, read the GitHub Actions run and fix any red job before
+  starting new work.
+- Never commit `.env`, keys, passwords or tokens.
 
-```sh
-composer require laravel/boost --dev
-php artisan boost:install
-```
+## Build order
 
-Boost replaces these bootstrap instructions with guidelines tailored to the application. After installation, read `AGENTS.md` again and continue with the user's original request using the generated guidelines.
-</laravel-boost-guidelines>
+Follow `docs/03-roadmap.md`. Before building, raise these open decisions with
+the owner: roles package (Spatie `laravel-permission` with teams vs a small
+custom implementation), commission model, offline sync conflict rules, Urdu/RTL
+from the start or later, and credit sales / returns / stock write-offs.
