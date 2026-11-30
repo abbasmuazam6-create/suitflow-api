@@ -63,6 +63,24 @@ roadmap tick-boxes.
   reading `SUPER_ADMIN_NAME`, `SUPER_ADMIN_EMAIL`, `SUPER_ADMIN_PASSWORD` from
   `.env` via `config/suitflow.php`. Never commit real values.
 
+## Roles and permissions (done)
+
+- Spatie `laravel-permission` v8 with teams on and `business_id` as the team
+  key (`config/permission.php`; never change it). The team is set in one place,
+  `TenantContext::set()`, which the `tenant` middleware and `runAs()` both use.
+- Permissions are global and live in code (`App\Support\Access\Permissions`),
+  seeded by `PermissionSeeder`. Roles are per business, created from
+  `App\Support\Access\RoleTemplates` via `AccessProvisioner::provisionRoles()`
+  when a business is created (the business admin gets the `business_admin`
+  role). The `business_admin` role always keeps every permission.
+- The super admin is the `is_super_admin` flag with a `Gate::before` bypass, not
+  a role.
+- Spatie's `Role` is not tenant-scoped on purpose (its permission cache is
+  global). Load and assign roles only through `RoleService`, which filters on
+  `business_id`. Never trust a role id from a request with `Role::find()` or
+  `$user->assignRole()`.
+- Check access in policies with `$user->can('module.action')`, never by role name.
+
 ## Tests and style
 
 - A feature test for every endpoint, and a tenancy test for every tenant model
@@ -81,7 +99,7 @@ roadmap tick-boxes.
 
 ## Build order
 
-Follow `docs/03-roadmap.md`. Before building, raise these open decisions with
-the owner: roles package (Spatie `laravel-permission` with teams vs a small
-custom implementation), commission model, offline sync conflict rules, Urdu/RTL
-from the start or later, and credit sales / returns / stock write-offs.
+Follow `docs/03-roadmap.md`. Decided: Spatie roles with teams, Urdu and English
+from day one. Still to raise with the owner before the module that needs them:
+commission model, offline sync conflict rules, and credit sales / returns /
+stock write-offs.
