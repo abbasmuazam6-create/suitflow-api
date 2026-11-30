@@ -16,6 +16,10 @@ class UserResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        // Role and permission names inside the user's own business. The app
+        // builds its screens from these, so they are data, not hard-coded roles.
+        $access = $this->accessInBusiness();
+
         return [
             'id' => $this->id,
             'name' => $this->name,
@@ -26,6 +30,8 @@ class UserResource extends JsonResource
                 'business',
                 fn ($business) => ['id' => $business->id, 'name' => $business->name],
             ),
+            'roles' => $access['roles'],
+            'permissions' => $access['permissions'],
         ];
     }
 }

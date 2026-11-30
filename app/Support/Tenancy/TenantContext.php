@@ -4,12 +4,18 @@ namespace App\Support\Tenancy;
 
 use App\Models\Business;
 use Closure;
+use Spatie\Permission\PermissionRegistrar;
 
 /**
  * Holds the business (tenant) the current request or job is acting for.
  *
  * Registered as a scoped singleton in AppServiceProvider, so every request
  * and every queued job starts with an empty context.
+ *
+ * The business is also the permission team (spatie/laravel-permission with
+ * teams on, team key business_id). Every change of business goes through
+ * set(), so the tenant and the permission team can never disagree: the tenant
+ * middleware, runAs() for jobs and seeders, and tests all stay consistent.
  */
 final class TenantContext
 {
@@ -17,11 +23,21 @@ final class TenantContext
 
     private bool $bypassed = false;
 
+    public function __construct()
+    {
+        // A fresh context starts without a permission team too. The registrar
+        // outlives a request (queue workers), so reset it here to make sure a
+        // job never inherits the previous job's business.
+        app(PermissionRegistrar::class)->setPermissionsTeamId(null);
+    }
+
     public function set(Business|int|null $business): void
     {
         $this->businessId = $business instanceof Business
             ? (int) $business->getKey()
             : $business;
+
+        app(PermissionRegistrar::class)->setPermissionsTeamId($this->businessId);
     }
 
     public function id(): ?int
@@ -50,7 +66,7 @@ final class TenantContext
         try {
             return $callback();
         } finally {
-            $this->businessId = $previous;
+            $this->set($previous);
         }
     }
 

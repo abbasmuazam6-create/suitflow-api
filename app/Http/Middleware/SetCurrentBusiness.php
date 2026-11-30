@@ -38,7 +38,12 @@ class SetCurrentBusiness
             abort(403, 'This business is suspended.');
         }
 
+        // Sets the tenant and the permission team (business id) together.
         $this->tenant->set($business);
+
+        // Roles are cached per team on the model; make sure they are loaded
+        // for this business only.
+        $user->unsetRelation('roles')->unsetRelation('permissions');
 
         return $next($request);
     }
