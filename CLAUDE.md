@@ -93,6 +93,19 @@ roadmap tick-boxes.
 - Manufacturing on/off is `settings.manufacturing_enabled` (default on), read
   with `Business::manufacturingEnabled()`.
 
+## User management (done)
+
+- `/api/v1/users` (list, create, show, update, disable, enable) plus
+  `PUT /users/{id}/roles`, behind `['auth:sanctum', 'tenant']`. Logic in
+  `App\Services\UserService`; reads go through `User::forBusiness()`, so a user
+  of another business is a 404.
+- Normalise email and phone with `App\Support\LoginIdentifiers` and build LIKE
+  searches with `App\Support\LikePattern`.
+- Only a Business Admin may edit, disable or re-role a Business Admin or grant
+  that role; a business always keeps one active admin. This lives in
+  `UserPolicy` and `RoleService::assign()`; keep it when adding user features.
+- Disabling a user, or someone else setting their password, revokes their tokens.
+
 ## Tests and style
 
 - A feature test for every endpoint, and a tenancy test for every tenant model

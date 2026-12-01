@@ -6,7 +6,8 @@
 - [x] Laravel Sanctum; login (email or phone), logout, current user endpoints
 - [x] Roles and permissions (database driven, Spatie teams on `business_id`):
       catalogue, five role templates, role management and role assignment
-- [ ] User management by business admin (create, edit, disable users)
+- [x] User management by business admin: list, create, edit, disable and enable
+      users, scoped to the business (`/api/v1/users`)
 - [x] Super admin: register, update, suspend and activate businesses; create
       the first business admin together with the business (`/api/v1/admin/businesses`)
 - [ ] Suppliers, fabric and finished-suit purchases

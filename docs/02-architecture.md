@@ -141,6 +141,41 @@ Rules:
    read through `Business::manufacturingEnabled()`. Other keys in `settings` are
    preserved when it changes.
 
+## User management (business admin)
+
+Routes are behind `['auth:sanctum', 'tenant']`, so everything happens inside the
+caller's business. `users.view` is needed to read, `users.manage` to change.
+
+| Method | Path | What it does |
+|---|---|---|
+| GET | `/users` | Paginated list; filters `q` (name, email, phone), `is_active`, `role`, `per_page` |
+| POST | `/users` | Create a user, optionally with `roles` (ids) |
+| GET | `/users/{id}` | One user with their roles |
+| PUT/PATCH | `/users/{id}` | Change name, email, phone, password |
+| POST | `/users/{id}/disable` | Block the user and revoke all their tokens |
+| POST | `/users/{id}/enable` | Lift the block |
+| PUT | `/users/{id}/roles` | Replace the user's roles |
+
+Rules:
+
+1. **Scoped to the business.** `User` is not tenant-scoped, so `UserService`
+   reads through `User::forBusiness()`. A user of another business is a 404.
+   `business_id` and `is_super_admin` are never accepted from a request.
+2. **Email or phone, never neither.** Both are normalised the same way as at
+   sign-in (`App\Support\LoginIdentifiers`) and unique across the platform. An
+   update that would leave a user with neither is rejected.
+3. **Activation has its own operations.** An update never changes `is_active`,
+   roles or business. Disabling revokes every token the user holds; a new
+   password set by someone else does the same. You cannot disable yourself.
+4. **Managing admins takes an admin.** Holding `users.manage` is not enough to
+   edit, disable or re-role a Business Admin (403), nor to grant the Business
+   Admin role to anyone, including yourself (422). Otherwise the permission
+   could be used to take over a business.
+5. **A business keeps an admin.** The last active Business Admin cannot give up
+   the role; a disabled admin does not count as a remaining admin.
+6. **Atomic creation.** Creating a user with roles is one transaction: if the
+   roles are refused, the user is not created.
+
 ## Code style and tests
 
 - Format with Laravel Pint before committing.
