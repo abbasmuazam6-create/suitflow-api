@@ -81,6 +81,18 @@ roadmap tick-boxes.
   `$user->assignRole()`.
 - Check access in policies with `$user->can('module.action')`, never by role name.
 
+## Super admin API (done)
+
+- `/api/v1/admin/businesses` (list, create, show, update, suspend, activate)
+  sits behind `['auth:sanctum', 'super_admin']`, with no `tenant` middleware.
+  `EnsureSuperAdmin` is the only gate; business users always get 403.
+- Business logic is in `App\Services\BusinessService`. Creating a business also
+  creates its template roles and first admin (with the `business_admin` role) in
+  one transaction. Status changes only through suspend and activate; the slug
+  never changes.
+- Manufacturing on/off is `settings.manufacturing_enabled` (default on), read
+  with `Business::manufacturingEnabled()`.
+
 ## Tests and style
 
 - A feature test for every endpoint, and a tenancy test for every tenant model

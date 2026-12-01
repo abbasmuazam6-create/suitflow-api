@@ -106,6 +106,41 @@ What the app receives: `/auth/login` and `/auth/me` return the user's `roles`
 (names) and `permissions` (names) inside their business. Screens are built from
 those, so changing a role never needs an app release.
 
+## Platform administration (super admin)
+
+Routes live under `/api/v1/admin/businesses` behind `['auth:sanctum',
+'super_admin']` and run without a tenant. The `super_admin` middleware
+(`EnsureSuperAdmin`) lets only an active user with `is_super_admin` through, so
+every business user gets 403, including a business admin holding every
+permission.
+
+| Method | Path | What it does |
+|---|---|---|
+| GET | `/admin/businesses` | Paginated list; filters `status`, `q` (name or slug), `per_page` |
+| POST | `/admin/businesses` | Register a business and its first admin |
+| GET | `/admin/businesses/{id}` | One business with its user count |
+| PUT/PATCH | `/admin/businesses/{id}` | Change name, phone, address, manufacturing switch |
+| POST | `/admin/businesses/{id}/suspend` | Block the business; data is kept |
+| POST | `/admin/businesses/{id}/activate` | Lift the block |
+
+Rules:
+
+1. **Creation is one transaction.** `BusinessService::create()` creates the
+   business, its five template roles (`AccessProvisioner::provisionRoles()`) and
+   its first admin user holding the `business_admin` role. If any step fails,
+   nothing is left behind. The new business starts with fresh, empty data.
+2. **The first admin signs in with an email or a phone number** (at least one),
+   normalised and checked for uniqueness in the same form the `User` model
+   stores.
+3. **Status has its own operations.** Updating a business cannot change its
+   status, and the slug (generated from the name, unique, never changed) cannot
+   be edited. Suspending is idempotent. A suspended business blocks new sign-ins,
+   and tokens its users already hold are refused by the `tenant` middleware.
+4. **Manufacturing can be switched off** per business: it is the
+   `manufacturing_enabled` key in the business `settings` JSON (on by default),
+   read through `Business::manufacturingEnabled()`. Other keys in `settings` are
+   preserved when it changes.
+
 ## Code style and tests
 
 - Format with Laravel Pint before committing.
