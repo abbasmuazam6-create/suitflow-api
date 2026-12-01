@@ -2,9 +2,8 @@
 
 namespace App\Http\Requests\Api\V1;
 
-use App\Support\PhoneNumber;
+use App\Support\LoginIdentifiers;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
@@ -28,17 +27,7 @@ class StoreBusinessRequest extends FormRequest
             return;
         }
 
-        if (isset($admin['email']) && is_string($admin['email'])) {
-            $email = Str::lower(trim($admin['email']));
-            $admin['email'] = $email === '' ? null : $email;
-        }
-
-        if (isset($admin['phone']) && is_string($admin['phone'])) {
-            $phone = PhoneNumber::normalize($admin['phone']);
-            $admin['phone'] = in_array($phone, ['', '+'], true) ? null : $phone;
-        }
-
-        $this->merge(['admin' => $admin]);
+        $this->merge(['admin' => LoginIdentifiers::normalize($admin)]);
     }
 
     /**

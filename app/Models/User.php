@@ -95,7 +95,7 @@ class User extends Authenticatable
             $this->unsetRelation('roles')->unsetRelation('permissions');
 
             $access = [
-                'roles' => $this->getRoleNames()->values()->all(),
+                'roles' => $this->getRoleNames()->sort()->values()->all(),
                 'permissions' => $this->getAllPermissions()->pluck('name')->sort()->values()->all(),
             ];
 

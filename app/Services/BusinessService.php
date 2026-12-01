@@ -6,6 +6,7 @@ use App\Enums\BusinessStatus;
 use App\Models\Business;
 use App\Models\User;
 use App\Support\Access\RoleTemplates;
+use App\Support\LikePattern;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Arr;
@@ -34,7 +35,7 @@ class BusinessService
             ->withCount('users')
             ->when($status !== null, fn ($query) => $query->where('status', $status))
             ->when($search !== null && $search !== '', function ($query) use ($search) {
-                $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search).'%';
+                $like = LikePattern::contains($search);
 
                 $query->where(function ($inner) use ($like) {
                     $inner->where('name', 'like', $like)->orWhere('slug', 'like', $like);

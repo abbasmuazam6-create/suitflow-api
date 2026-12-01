@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\PermissionController;
 use App\Http\Controllers\Api\V1\RoleController;
+use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\Api\V1\UserRoleController;
 use Illuminate\Support\Facades\Route;
 
@@ -52,5 +53,11 @@ Route::middleware(['auth:sanctum', 'tenant'])->group(function () {
     Route::match(['put', 'patch'], 'roles/{role}', [RoleController::class, 'update'])->whereNumber('role')->name('roles.update');
     Route::delete('roles/{role}', [RoleController::class, 'destroy'])->whereNumber('role')->name('roles.destroy');
 
+    Route::get('users', [UserController::class, 'index'])->name('users.index');
+    Route::post('users', [UserController::class, 'store'])->name('users.store');
+    Route::get('users/{user}', [UserController::class, 'show'])->whereNumber('user')->name('users.show');
+    Route::match(['put', 'patch'], 'users/{user}', [UserController::class, 'update'])->whereNumber('user')->name('users.update');
+    Route::post('users/{user}/disable', [UserController::class, 'disable'])->whereNumber('user')->name('users.disable');
+    Route::post('users/{user}/enable', [UserController::class, 'enable'])->whereNumber('user')->name('users.enable');
     Route::put('users/{user}/roles', [UserRoleController::class, 'update'])->whereNumber('user')->name('users.roles.update');
 });

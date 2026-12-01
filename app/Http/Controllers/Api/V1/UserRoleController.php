@@ -25,7 +25,7 @@ class UserRoleController extends Controller
 
         $target = User::query()->forBusiness($businessId)->findOrFail($user);
 
-        $this->roles->assign($target, $request->validated('roles'), $businessId);
+        $this->roles->assign($target, $request->validated('roles'), $businessId, $request->user());
 
         return new UserResource($target->load('business'));
     }
