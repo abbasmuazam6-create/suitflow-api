@@ -37,4 +37,21 @@ class Business extends Model
     {
         return $this->status === BusinessStatus::Active;
     }
+
+    /**
+     * Manufacturing (fabric, cutting, embroidery, finishing) can be switched
+     * off for businesses that only trade. On unless the settings say otherwise.
+     */
+    public function manufacturingEnabled(): bool
+    {
+        return (bool) ($this->settings['manufacturing_enabled'] ?? true);
+    }
+
+    public function setManufacturingEnabled(bool $enabled): void
+    {
+        $settings = $this->settings ?? [];
+        $settings['manufacturing_enabled'] = $enabled;
+
+        $this->settings = $settings;
+    }
 }

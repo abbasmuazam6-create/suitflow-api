@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin\BusinessController as AdminBusinessController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\PermissionController;
@@ -29,6 +30,16 @@ Route::prefix('auth')->name('auth.')->group(function () {
         Route::post('logout', [AuthController::class, 'logout'])->name('logout');
         Route::get('me', [AuthController::class, 'me'])->name('me');
     });
+});
+
+// Platform routes: super admin only, no tenant (a super admin has no business).
+Route::middleware(['auth:sanctum', 'super_admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('businesses', [AdminBusinessController::class, 'index'])->name('businesses.index');
+    Route::post('businesses', [AdminBusinessController::class, 'store'])->name('businesses.store');
+    Route::get('businesses/{business}', [AdminBusinessController::class, 'show'])->whereNumber('business')->name('businesses.show');
+    Route::match(['put', 'patch'], 'businesses/{business}', [AdminBusinessController::class, 'update'])->whereNumber('business')->name('businesses.update');
+    Route::post('businesses/{business}/suspend', [AdminBusinessController::class, 'suspend'])->whereNumber('business')->name('businesses.suspend');
+    Route::post('businesses/{business}/activate', [AdminBusinessController::class, 'activate'])->whereNumber('business')->name('businesses.activate');
 });
 
 // Business routes: everything below acts inside the signed-in user's business.
