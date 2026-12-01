@@ -63,6 +63,8 @@ trait CreatesBusinesses
         $admin->is_super_admin = true;
         $admin->save();
 
-        return $admin;
+        // Reload so column defaults (is_active) are present, as they are for a
+        // user loaded from the database in a real request.
+        return User::query()->findOrFail($admin->id);
     }
 }
