@@ -99,6 +99,8 @@ class FeatureSwitchTest extends TestCase
         $this->getJson('/api/v1/_probe')->assertOk();
 
         $this->setFeature($business, Features::EXPENSES, false);
+        // A new request loads the user and business afresh.
+        Sanctum::actingAs($user->fresh());
 
         $this->getJson('/api/v1/_probe')
             ->assertForbidden()
