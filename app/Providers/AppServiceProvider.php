@@ -37,6 +37,13 @@ class AppServiceProvider extends ServiceProvider
             );
         });
 
+        // Same limit for the platform dashboard's sign-in page.
+        RateLimiter::for('platform-login', function (Request $request) {
+            return Limit::perMinute(5)->by(
+                Str::lower((string) $request->input('login')).'|'.$request->ip(),
+            );
+        });
+
         // The platform super admin is a flag on the user, not a role: it has no
         // business, so there is no team to hold a role in. Returning null for
         // everyone else lets the normal permission and policy checks decide.

@@ -25,7 +25,7 @@ class BusinessController extends Controller
         return BusinessResource::collection($this->businesses->paginate(
             $request->validated('status'),
             $request->validated('q'),
-            (int) $request->validated('per_page', 25),
+            (int) ($request->validated('per_page') ?: 25),
         ));
     }
 

@@ -1,0 +1,764 @@
+/*
+ * SuitFlow platform dashboard.
+ *
+ * No build step: plain CSS, system fonts. The one bold element is the
+ * pinstripe serge sidebar with its stitched brand label; everything else stays
+ * quiet. Colours follow the client's sketches: teal for actions and accounts,
+ * orange for suspended or needs-attention, blue for links.
+ */
+
+:root {
+    color-scheme: light dark;
+
+    --sans: system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+
+    --bg: #f5f6f8;
+    --surface: #ffffff;
+    --ink: #14202e;
+    --ink-soft: #49586a;
+    --line: #dce1e8;
+    --line-strong: #c3cbd6;
+
+    --serge: #14233a;
+    --serge-ink: #dce5f2;
+    --serge-soft: #a9bbd1;
+    --thread: #3cc4b0;
+
+    --accent: #0b7a6c;
+    --accent-ink: #ffffff;
+    --accent-soft: #ddf1ee;
+    --warn: #b4540a;
+    --warn-soft: #fbe9da;
+    --info: #2557c9;
+    --danger: #b3261e;
+    --danger-soft: #fbe3e1;
+    --neutral-soft: #e8ebf0;
+
+    --radius: 8px;
+    --radius-sm: 6px;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #0e1620;
+        --surface: #152130;
+        --ink: #e6edf5;
+        --ink-soft: #9fb0c3;
+        --line: #263447;
+        --line-strong: #364960;
+
+        --serge: #0a121c;
+
+        --accent: #2bb5a2;
+        --accent-ink: #04201c;
+        --accent-soft: #123a36;
+        --warn: #f0a25e;
+        --warn-soft: #3a2410;
+        --info: #86a9ff;
+        --danger: #ff8f86;
+        --danger-soft: #3d1715;
+        --neutral-soft: #223146;
+    }
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.5 var(--sans);
+    -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+    margin: 0;
+    line-height: 1.2;
+}
+
+h1 {
+    font-family: var(--serif);
+    font-size: 1.9rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+h2 {
+    font-size: 1.05rem;
+    font-weight: 650;
+}
+
+p {
+    margin: 0;
+}
+
+a {
+    color: var(--info);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.muted {
+    color: var(--ink-soft);
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.skip {
+    position: absolute;
+    inset-inline-start: 0.5rem;
+    top: -4rem;
+    z-index: 10;
+    padding: 0.5rem 1rem;
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: var(--radius-sm);
+}
+
+.skip:focus {
+    top: 0.5rem;
+}
+
+/* ---- Shell: pinstripe sidebar and content ---------------------------- */
+
+.shell {
+    display: grid;
+    grid-template-columns: 248px minmax(0, 1fr);
+    min-height: 100vh;
+}
+
+.sidebar {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    background-color: var(--serge);
+    background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px 12px);
+    color: var(--serge-ink);
+}
+
+.brand {
+    display: block;
+    margin: 1.25rem 1rem 1.5rem;
+    padding: 0.9rem 1rem;
+    color: var(--serge-ink);
+    text-decoration: none;
+    /* The stitching of a garment label. */
+    outline: 1px dashed rgba(220, 229, 242, 0.55);
+    outline-offset: -6px;
+}
+
+.brand__name {
+    display: block;
+    font-family: var(--serif);
+    font-size: 1.4rem;
+    font-weight: 600;
+}
+
+.brand__sub {
+    display: block;
+    color: var(--serge-soft);
+    font-size: 0.85rem;
+}
+
+.nav {
+    display: flex;
+    flex-direction: column;
+}
+
+.nav__link {
+    display: block;
+    padding: 0.65rem 1.25rem;
+    border-inline-start: 3px solid transparent;
+    color: var(--serge-ink);
+    text-decoration: none;
+}
+
+.nav__link:hover {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.nav__link.is-active {
+    border-inline-start-color: var(--thread);
+    background: rgba(255, 255, 255, 0.09);
+    font-weight: 650;
+}
+
+.sidebar a:focus-visible,
+.sidebar button:focus-visible {
+    outline-color: var(--thread);
+}
+
+.sidebar__foot {
+    margin-top: auto;
+    padding: 1rem 1.25rem 1.25rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.who {
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+}
+
+.link-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--serge-soft);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.main {
+    width: 100%;
+    max-width: 1120px;
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+}
+
+.page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+/* ---- Messages --------------------------------------------------------- */
+
+.flash {
+    margin-bottom: 1.25rem;
+    padding: 0.75rem 1rem;
+    border-inline-start: 4px solid var(--accent);
+    border-radius: var(--radius-sm);
+    background: var(--accent-soft);
+}
+
+.flash--error {
+    border-inline-start-color: var(--danger);
+    background: var(--danger-soft);
+}
+
+.flash ul {
+    margin: 0.4rem 0 0;
+    padding-inline-start: 1.2rem;
+}
+
+/* ---- Overview --------------------------------------------------------- */
+
+.figures {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+    border-block: 1px solid var(--line-strong);
+}
+
+.figure {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.15rem;
+    padding: 1.1rem 1.25rem;
+    border-inline-start: 1px solid var(--line);
+}
+
+.figure:first-child {
+    border-inline-start: 0;
+    padding-inline-start: 0;
+}
+
+.figure dt {
+    color: var(--ink-soft);
+}
+
+.figure dd {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 2.25rem;
+    line-height: 1.1;
+    font-variant-numeric: lining-nums tabular-nums;
+}
+
+.split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    gap: 2.5rem;
+    margin-top: 2rem;
+}
+
+.split h2 {
+    margin-bottom: 0.75rem;
+}
+
+.attention {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.attention li {
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--line);
+}
+
+/* ---- Panels, tables, empty states ------------------------------------ */
+
+.panel {
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.panel + .panel {
+    margin-top: 1.25rem;
+}
+
+.panel > h2 {
+    margin-bottom: 0.25rem;
+}
+
+.panel > h2 + p {
+    margin-bottom: 1rem;
+}
+
+.table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table th,
+.table td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--line);
+    text-align: start;
+    vertical-align: top;
+}
+
+.table thead th {
+    border-bottom-color: var(--line-strong);
+    color: var(--ink-soft);
+    font-size: 0.85rem;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.table tbody tr:hover {
+    background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+
+.table .num {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+}
+
+.table a {
+    font-weight: 600;
+}
+
+.cell-sub {
+    display: block;
+    color: var(--ink-soft);
+    font-size: 0.88rem;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+}
+
+/* An empty slot is drawn as unfinished stitching. */
+.empty {
+    padding: 2.5rem 1.5rem;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius);
+    text-align: center;
+}
+
+.empty p {
+    max-width: 36ch;
+    margin: 0 auto 1rem;
+    color: var(--ink-soft);
+}
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.75rem 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.filters .field {
+    min-width: 11rem;
+}
+
+.pagination {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.page-link {
+    display: block;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.page-item.active .page-link {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-ink);
+}
+
+.page-item.disabled .page-link {
+    opacity: 0.55;
+}
+
+/* ---- Badges and buttons ----------------------------------------------- */
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.15rem 0.65rem;
+    border-radius: 999px;
+    background: var(--neutral-soft);
+    color: var(--ink-soft);
+    font-size: 0.82rem;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.badge::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.badge--ok {
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+.badge--warn {
+    background: var(--warn-soft);
+    color: var(--warn);
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.5rem;
+    padding: 0 1.1rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: var(--accent);
+    color: var(--accent-ink);
+    font: inherit;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.btn:hover {
+    filter: brightness(1.08);
+}
+
+.btn--quiet {
+    border-color: var(--line-strong);
+    background: transparent;
+    color: var(--ink);
+}
+
+.btn--danger {
+    border-color: currentColor;
+    background: transparent;
+    color: var(--danger);
+}
+
+.btn--small {
+    min-height: 2rem;
+    padding: 0 0.75rem;
+    font-size: 0.9rem;
+}
+
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+/* ---- Forms ------------------------------------------------------------ */
+
+.form {
+    display: grid;
+    gap: 1.1rem;
+}
+
+.form--two {
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+}
+
+.field label {
+    display: block;
+    margin-bottom: 0.3rem;
+    font-weight: 650;
+}
+
+.field input:not([type="checkbox"]),
+.field select {
+    width: 100%;
+    min-height: 2.6rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: inherit;
+    font: inherit;
+}
+
+.field--error input,
+.field--error select {
+    border-color: var(--danger);
+}
+
+.field__hint,
+.field__error {
+    margin-top: 0.3rem;
+    font-size: 0.88rem;
+}
+
+.field__hint {
+    color: var(--ink-soft);
+}
+
+.field__error {
+    color: var(--danger);
+}
+
+.check {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.3rem 0;
+    font-weight: 400;
+}
+
+.check input {
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: var(--accent);
+}
+
+.roles {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+}
+
+.roles legend {
+    padding-inline: 0.4rem;
+    font-weight: 650;
+}
+
+.facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.4rem 1.5rem;
+    margin: 0;
+}
+
+.facts dt {
+    color: var(--ink-soft);
+}
+
+.facts dd {
+    margin: 0;
+}
+
+.stack > * + * {
+    margin-top: 1rem;
+}
+
+/* ---- Sign-in page ----------------------------------------------------- */
+
+.auth {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    min-height: 100vh;
+}
+
+.auth__brand {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 1.5rem;
+    padding: clamp(1.5rem, 5vw, 4rem);
+    background-color: var(--serge);
+    background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px 12px);
+    color: var(--serge-ink);
+}
+
+.auth__brand .label-tag {
+    align-self: flex-start;
+    padding: 1.25rem 1.75rem;
+    outline: 1px dashed rgba(220, 229, 242, 0.55);
+    outline-offset: -8px;
+}
+
+.auth__brand .brand__name {
+    font-size: 2.4rem;
+}
+
+.auth__note {
+    max-width: 32ch;
+    color: var(--serge-soft);
+}
+
+.auth__form {
+    display: grid;
+    place-items: center;
+    padding: 2rem;
+}
+
+.auth__form form {
+    width: 100%;
+    max-width: 24rem;
+}
+
+/* ---- Small screens ---------------------------------------------------- */
+
+@media (max-width: 900px) {
+    .split {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 860px) {
+    .shell {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sidebar {
+        position: static;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.25rem 1rem;
+        height: auto;
+        padding-inline: 0.5rem;
+    }
+
+    .brand {
+        margin: 0.75rem 0.5rem;
+        padding: 0.5rem 0.9rem;
+    }
+
+    .nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .nav__link {
+        padding: 0.5rem 0.75rem;
+        border-inline-start: 0;
+        border-block-end: 3px solid transparent;
+    }
+
+    .nav__link.is-active {
+        border-block-end-color: var(--thread);
+    }
+
+    .sidebar__foot {
+        margin: 0 0 0 auto;
+        padding: 0.5rem;
+        border: 0;
+    }
+
+    .auth {
+        grid-template-columns: minmax(0, 1fr);
+        min-height: 0;
+    }
+
+    .auth__brand {
+        padding: 1.5rem;
+    }
+
+    .auth__brand .brand__name {
+        font-size: 1.8rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .figures {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .figure:nth-child(odd) {
+        border-inline-start: 0;
+        padding-inline-start: 0;
+    }
+
+    .figure:nth-child(n + 3) {
+        border-block-start: 1px solid var(--line);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        scroll-behavior: auto !important;
+        transition: none !important;
+    }
+}

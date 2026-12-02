@@ -19,6 +19,11 @@ return Application::configure(basePath: dirname(__DIR__))
             'tenant' => SetCurrentBusiness::class,
             'super_admin' => EnsureSuperAdmin::class,
         ]);
+
+        // The platform dashboard is a web page: guests go to its sign-in page,
+        // and signed-in people skip it. API requests still get a 401 as JSON.
+        $middleware->redirectGuestsTo(fn (Request $request) => route('platform.login'));
+        $middleware->redirectUsersTo(fn (Request $request) => route('platform.dashboard'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

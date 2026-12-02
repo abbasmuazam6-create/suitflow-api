@@ -112,9 +112,9 @@ class RoleService
      * Every role id must belong to the same business as the user; a role of
      * another business is rejected, never silently ignored.
      *
-     * When the person making the change is given, only a Business Admin may
-     * grant or remove the Business Admin role (otherwise anyone who can manage
-     * users could make themselves an admin).
+     * When the person making the change is given, only a Business Admin (or the
+     * platform super admin) may grant or remove the Business Admin role
+     * (otherwise anyone who can manage users could make themselves an admin).
      *
      * @param  list<int>  $roleIds
      */
@@ -194,7 +194,7 @@ class RoleService
             return;
         }
 
-        if ($actor !== null && ! $this->isBusinessAdmin($actor)) {
+        if ($actor !== null && ! $actor->is_super_admin && ! $this->isBusinessAdmin($actor)) {
             throw ValidationException::withMessages([
                 'roles' => ['Only a Business Admin can grant or remove the Business Admin role.'],
             ]);

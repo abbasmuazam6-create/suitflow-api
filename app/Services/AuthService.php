@@ -46,7 +46,11 @@ class AuthService
         return ['user' => $user, 'token' => $token];
     }
 
-    private function findUser(string $login): ?User
+    /**
+     * Find a user by what they typed in the sign-in box: an email address or a
+     * phone number, in any of the formats it may have been written in.
+     */
+    public function findUser(string $login): ?User
     {
         $login = trim($login);
 

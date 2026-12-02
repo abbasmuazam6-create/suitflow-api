@@ -20,9 +20,10 @@ class ListBusinessesRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'status' => ['sometimes', 'string', Rule::enum(BusinessStatus::class)],
-            'q' => ['sometimes', 'string', 'max:100'],
-            'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
+            // Nullable: a web filter form submits empty fields, which mean "no filter".
+            'status' => ['sometimes', 'nullable', 'string', Rule::enum(BusinessStatus::class)],
+            'q' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'per_page' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:100'],
         ];
     }
 }
