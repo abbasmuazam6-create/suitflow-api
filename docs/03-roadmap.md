@@ -13,6 +13,8 @@
 - [x] Super admin web dashboard (Blade, `/admin`): add and edit businesses,
       suspend and activate them, add, edit, disable and enable users, move a
       user to another business. The Flutter app has no super admin screens.
+- [x] Flutter foundation: design tokens (light and dark), shared widgets,
+      English and Urdu with RTL, sign-in, session restore, permission-driven home
 - [ ] Suppliers, fabric and finished-suit purchases
 - [ ] Finished goods inventory with barcodes
 - [ ] Manufacturing stages and batches
