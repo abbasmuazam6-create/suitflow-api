@@ -10,6 +10,9 @@
       users, scoped to the business (`/api/v1/users`)
 - [x] Super admin: register, update, suspend and activate businesses; create
       the first business admin together with the business (`/api/v1/admin/businesses`)
+- [x] Super admin web dashboard (Blade, `/admin`): add and edit businesses,
+      suspend and activate them, add, edit, disable and enable users, move a
+      user to another business. The Flutter app has no super admin screens.
 - [ ] Suppliers, fabric and finished-suit purchases
 - [ ] Finished goods inventory with barcodes
 - [ ] Manufacturing stages and batches

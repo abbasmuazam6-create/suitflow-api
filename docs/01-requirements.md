@@ -33,18 +33,19 @@ Per representative and overall:
 
 ## Multi-business (multi-tenant)
 
-- A super admin registers a new business from an admin page.
+- A super admin registers a new business from the web dashboard (`/admin`).
 - The new business starts with fresh, empty data.
 - Businesses never see each other's data.
 - Manufacturing can be switched off for businesses that only trade.
 
 ## Users and roles
 
-All roles use the same app, each with its own screens and actions.
+All business roles use the same mobile app, each with its own screens and
+actions. The super admin uses the web dashboard instead.
 
 | Role | Scope |
 |---|---|
-| Super admin | Platform level: registers and suspends businesses |
+| Super admin | Platform level, on the web dashboard: adds and suspends businesses, adds, edits, disables and moves users |
 | Business admin | Everything inside the business; adds users; sees all members' data |
 | Purchase / warehouse staff | Purchases, suppliers, stock, issuing stock |
 | Production staff | Cutting, embroidery, finishing and quality check |

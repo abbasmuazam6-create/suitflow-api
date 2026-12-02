@@ -141,6 +141,44 @@ Rules:
    read through `Business::manufacturingEnabled()`. Other keys in `settings` are
    preserved when it changes.
 
+## Platform dashboard (super admin, web)
+
+The super admin works in a server-rendered Blade dashboard at `/admin`, not in
+the mobile app. The Flutter app has no super admin screens; it is for business
+roles only. The JSON endpoints above stay for tooling and tests.
+
+- **Auth:** session login (`web` guard) at `/admin/login`, CSRF on every form,
+  `throttle:platform-login` (5 per minute per login and IP). Only a super admin
+  can sign in here; an unknown account, a wrong password and a business user all
+  get the same message. A disabled super admin is told so.
+- **Gate:** every page sits behind `['auth', 'super_admin']`; guests go to the
+  login page, business users get 403. No `tenant` middleware.
+- **No build step:** plain Blade and one stylesheet (`public/css/platform.css`,
+  light and dark, system fonts). Vite and npm are not needed, so CI has no asset
+  build.
+- **Same rules as the API:** business forms reuse the API form requests and
+  `BusinessService`; user forms go through `PlatformUserService`, which wraps
+  `UserService` and `RoleService` in `TenantContext::runAs()` for the chosen
+  business.
+
+| Page | What the super admin does |
+|---|---|
+| `/admin` | Figures, businesses with no active admin, newest businesses |
+| `/admin/businesses` | List, search, filter by status; add; edit; suspend; activate |
+| `/admin/users` | List users of every business; filter by business, status, search; add; edit; disable; enable |
+| `/admin/users/{id}/edit` | Change name, email, phone, password (blank keeps it), roles; move to another business |
+
+Rules:
+
+1. Super admins are never listed or editable as business users (404).
+2. The super admin may grant or remove the Business Admin role; the
+   last-active-admin rule still holds for every business.
+3. **Moving a user** removes their roles in the old business, revokes their
+   tokens and assigns the chosen roles of the new business. It is refused if the
+   target is the same business, if the user is the only active Business Admin of
+   the old one, or if a chosen role belongs to another business.
+4. Changing a password, or disabling a user, revokes their tokens.
+
 ## User management (business admin)
 
 Routes are behind `['auth:sanctum', 'tenant']`, so everything happens inside the

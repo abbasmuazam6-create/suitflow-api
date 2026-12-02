@@ -93,6 +93,19 @@ roadmap tick-boxes.
 - Manufacturing on/off is `settings.manufacturing_enabled` (default on), read
   with `Business::manufacturingEnabled()`.
 
+## Platform dashboard (done)
+
+- The super admin uses a Blade web dashboard at `/admin` (routes `platform.*` in
+  `routes/web.php`, controllers in `app/Http/Controllers/Platform`), not the
+  mobile app. Session auth on the `web` guard, `['auth', 'super_admin']`, CSRF,
+  login throttled by `platform-login`. No Vite or npm: one hand-written
+  `public/css/platform.css`.
+- It adds and edits businesses, suspends and activates them, and adds, edits,
+  disables, enables and moves users. Logic is in `BusinessService` and
+  `App\Services\PlatformUserService`; forms reuse the API validation.
+- Super admins are never editable as business users. Keep the admin protection
+  rules (last active admin, token revocation) when changing these pages.
+
 ## User management (done)
 
 - `/api/v1/users` (list, create, show, update, disable, enable) plus
