@@ -122,6 +122,12 @@ class UserService
             ]);
         }
 
+        if ($user->is_active && $this->roles->isBusinessAdmin($user) && ! $this->roles->hasOtherActiveBusinessAdmin($user)) {
+            throw ValidationException::withMessages([
+                'user' => ['This is the only active Business Admin. Make someone else an admin first.'],
+            ]);
+        }
+
         $user->is_active = false;
         $user->save();
         $user->tokens()->delete();

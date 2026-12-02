@@ -26,6 +26,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn (Request $request) => route('platform.dashboard'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Never flash a typed password back into the session, including the
+        // first admin's password nested in the add-business form.
+        $exceptions->dontFlash(['admin.password']);
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

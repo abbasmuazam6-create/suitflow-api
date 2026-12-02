@@ -9,14 +9,6 @@ use Illuminate\Validation\Rules\Password;
 
 class StoreBusinessRequest extends FormRequest
 {
-    /**
-     * Never send the first admin's password back into the session when a web
-     * form fails validation (the nested key is not covered by the defaults).
-     *
-     * @var list<string>
-     */
-    protected $dontFlash = ['password', 'password_confirmation', 'admin.password'];
-
     public function authorize(): bool
     {
         // Access is enforced by the super_admin route middleware.
