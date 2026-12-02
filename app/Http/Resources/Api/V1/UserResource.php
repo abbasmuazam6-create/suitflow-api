@@ -28,7 +28,11 @@ class UserResource extends JsonResource
             'is_super_admin' => $this->is_super_admin,
             'business' => $this->whenLoaded(
                 'business',
-                fn ($business) => ['id' => $business->id, 'name' => $business->name],
+                fn ($business) => [
+                    'id' => $business->id,
+                    'name' => $business->name,
+                    'features' => $business->features(),
+                ],
             ),
             'roles' => $access['roles'],
             'permissions' => $access['permissions'],

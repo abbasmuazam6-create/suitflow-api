@@ -44,6 +44,11 @@
             <div class="form form--two">
                 @include('platform.businesses._details', ['business' => $business])
             </div>
+
+            <h2 class="options-title">Options</h2>
+            <p class="muted">Turned-off options disappear from the app and the API refuses them for this business. Data already recorded is kept.</p>
+            @include('platform.businesses._features', ['business' => $business])
+
             <div class="form-actions">
                 <button class="btn" type="submit">Save changes</button>
             </div>

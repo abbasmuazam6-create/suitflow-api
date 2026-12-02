@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureFeatureEnabled;
 use App\Http\Middleware\EnsureSuperAdmin;
 use App\Http\Middleware\SetCurrentBusiness;
 use Illuminate\Foundation\Application;
@@ -18,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'tenant' => SetCurrentBusiness::class,
             'super_admin' => EnsureSuperAdmin::class,
+            'feature' => EnsureFeatureEnabled::class,
         ]);
 
         // The platform dashboard is a web page: guests go to its sign-in page,

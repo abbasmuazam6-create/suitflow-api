@@ -762,3 +762,21 @@ summary:focus-visible {
         transition: none !important;
     }
 }
+
+/* ---- Business options ------------------------------------------------- */
+
+.options {
+    margin-top: 1rem;
+}
+
+.options-title {
+    margin-top: 1.5rem;
+}
+
+.check--top {
+    align-items: flex-start;
+}
+
+.check--top input {
+    margin-top: 0.2rem;
+}

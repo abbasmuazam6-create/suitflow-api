@@ -23,6 +23,8 @@ final class TenantContext
 
     private bool $bypassed = false;
 
+    private ?Business $business = null;
+
     public function __construct()
     {
         // A fresh context starts without a permission team too. The registrar
@@ -36,6 +38,7 @@ final class TenantContext
         $this->businessId = $business instanceof Business
             ? (int) $business->getKey()
             : $business;
+        $this->business = $business instanceof Business ? $business : null;
 
         app(PermissionRegistrar::class)->setPermissionsTeamId($this->businessId);
     }
@@ -43,6 +46,23 @@ final class TenantContext
     public function id(): ?int
     {
         return $this->businessId;
+    }
+
+    /**
+     * The current business model (loaded once per context).
+     */
+    public function business(): ?Business
+    {
+        if ($this->businessId === null) {
+            return null;
+        }
+
+        return $this->business ??= Business::query()->find($this->businessId);
+    }
+
+    public function featureEnabled(string $key): bool
+    {
+        return $this->business()?->featureEnabled($key) ?? false;
     }
 
     public function isBypassed(): bool

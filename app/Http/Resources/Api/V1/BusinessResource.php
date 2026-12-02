@@ -24,6 +24,7 @@ class BusinessResource extends JsonResource
             'address' => $this->address,
             'status' => $this->status->value,
             'manufacturing_enabled' => $this->manufacturingEnabled(),
+            'features' => $this->features(),
             'users_count' => $this->whenCounted('users'),
             'created_at' => $this->created_at?->toIso8601String(),
         ];

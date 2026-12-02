@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\BusinessStatus;
+use App\Support\Features;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -44,14 +45,54 @@ class Business extends Model
      */
     public function manufacturingEnabled(): bool
     {
-        return (bool) ($this->settings['manufacturing_enabled'] ?? true);
+        return $this->featureEnabled(Features::MANUFACTURING);
     }
 
     public function setManufacturingEnabled(bool $enabled): void
     {
+        $this->setFeature(Features::MANUFACTURING, $enabled);
+    }
+
+    /**
+     * Is an option (see App\Support\Features) on for this business? Every
+     * option is on unless the super admin turned it off.
+     */
+    public function featureEnabled(string $key): bool
+    {
+        if ($key === Features::MANUFACTURING) {
+            // Stored under its original key, kept for existing businesses.
+            return (bool) ($this->settings['manufacturing_enabled'] ?? true);
+        }
+
+        return (bool) ($this->settings['features'][$key] ?? true);
+    }
+
+    public function setFeature(string $key, bool $enabled): void
+    {
         $settings = $this->settings ?? [];
-        $settings['manufacturing_enabled'] = $enabled;
+
+        if ($key === Features::MANUFACTURING) {
+            $settings['manufacturing_enabled'] = $enabled;
+        } else {
+            $settings['features'][$key] = $enabled;
+        }
 
         $this->settings = $settings;
+    }
+
+    /**
+     * Every option with its current state.
+     *
+     * @return array<string, bool>
+     */
+    public function features(): array
+    {
+        $all = [];
+
+        foreach (Features::keys() as $key) {
+            $all[$key] = $this->featureEnabled($key);
+        }
+
+        return $all;
     }
 }

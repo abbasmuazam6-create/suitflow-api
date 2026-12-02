@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Api\V1;
 
 use App\Support\LoginIdentifiers;
+use App\Support\Features;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -40,6 +41,8 @@ class StoreBusinessRequest extends FormRequest
             'phone' => ['nullable', 'string', 'max:32'],
             'address' => ['nullable', 'string', 'max:1000'],
             'manufacturing_enabled' => ['sometimes', 'boolean'],
+            'features' => ['sometimes', 'array:'.implode(',', Features::keys())],
+            'features.*' => ['boolean'],
 
             'admin' => ['required', 'array'],
             'admin.name' => ['required', 'string', 'max:255'],

@@ -22,6 +22,12 @@
         </section>
 
         <section class="panel">
+            <h2>Options</h2>
+            <p class="muted">Everything is on to start. Turn off what this business should not use. You can change this later.</p>
+            @include('platform.businesses._features', ['business' => null])
+        </section>
+
+        <section class="panel">
             <h2>First admin</h2>
             <p class="muted">This person signs in with email or phone and can add the rest of the staff.</p>
             <div class="form form--two">

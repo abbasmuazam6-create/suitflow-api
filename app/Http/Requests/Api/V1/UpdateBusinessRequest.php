@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Api\V1;
 
+use App\Support\Features;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateBusinessRequest extends FormRequest
@@ -25,6 +26,8 @@ class UpdateBusinessRequest extends FormRequest
             'phone' => ['sometimes', 'nullable', 'string', 'max:32'],
             'address' => ['sometimes', 'nullable', 'string', 'max:1000'],
             'manufacturing_enabled' => ['sometimes', 'boolean'],
+            'features' => ['sometimes', 'array:'.implode(',', Features::keys())],
+            'features.*' => ['boolean'],
         ];
     }
 }

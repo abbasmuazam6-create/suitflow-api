@@ -53,7 +53,7 @@ class BusinessService
      *
      * The new business starts with fresh, empty data.
      *
-     * @param  array{name: string, phone?: ?string, address?: ?string, manufacturing_enabled?: bool}  $data
+     * @param  array{name: string, phone?: ?string, address?: ?string, manufacturing_enabled?: bool, features?: array<string, bool>}  $data
      * @param  array{name: string, email?: ?string, phone?: ?string, password: string}  $admin
      * @return array{business: Business, admin: User}
      */
@@ -68,6 +68,9 @@ class BusinessService
                 'status' => BusinessStatus::Active,
             ]);
             $business->setManufacturingEnabled((bool) ($data['manufacturing_enabled'] ?? true));
+            foreach ($data['features'] ?? [] as $key => $enabled) {
+                $business->setFeature((string) $key, (bool) $enabled);
+            }
             $business->save();
 
             $this->access->provisionRoles($business);
@@ -98,6 +101,10 @@ class BusinessService
     {
         if (array_key_exists('manufacturing_enabled', $data)) {
             $business->setManufacturingEnabled((bool) $data['manufacturing_enabled']);
+        }
+
+        foreach ($data['features'] ?? [] as $key => $enabled) {
+            $business->setFeature((string) $key, (bool) $enabled);
         }
 
         $business->fill(Arr::only($data, ['name', 'phone', 'address']));

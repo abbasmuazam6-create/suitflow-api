@@ -32,7 +32,7 @@ class BusinessController extends Controller
     public function store(StoreBusinessRequest $request): JsonResponse
     {
         $created = $this->businesses->create(
-            $request->safe()->only(['name', 'phone', 'address', 'manufacturing_enabled']),
+            $request->safe()->only(['name', 'phone', 'address', 'manufacturing_enabled', 'features']),
             $request->validated('admin'),
         );
 
