@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Business;
 use App\Services\AccessProvisioner;
+use App\Services\ProductionStageService;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Database\Seeder;
 
@@ -14,13 +15,16 @@ use Illuminate\Database\Seeder;
  */
 class PermissionSeeder extends Seeder
 {
-    public function run(AccessProvisioner $access, TenantContext $tenant): void
+    public function run(AccessProvisioner $access, TenantContext $tenant, ProductionStageService $stages): void
     {
         $access->syncPermissions();
 
-        // Give every existing business admin role the new permissions.
+        // Give every existing business the new permissions and its starting stages.
         $tenant->withoutTenancy(function () use ($access): void {
-            Business::query()->each(fn (Business $business) => $access->provisionRoles($business));
+            Business::query()->each(function (Business $business) use ($access, $stages): void {
+                $access->provisionRoles($business);
+                $stages->seedDefaults($business);
+            });
         });
     }
 }

@@ -24,6 +24,7 @@ class BusinessService
     public function __construct(
         private readonly AccessProvisioner $access,
         private readonly TenantContext $tenant,
+        private readonly ProductionStageService $stages,
     ) {}
 
     /**
@@ -74,6 +75,7 @@ class BusinessService
             $business->save();
 
             $this->access->provisionRoles($business);
+            $this->stages->seedDefaults($business);
 
             $user = new User([
                 'name' => $admin['name'],

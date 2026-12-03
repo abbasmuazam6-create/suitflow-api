@@ -4,6 +4,8 @@ use App\Http\Controllers\Api\V1\FabricController;
 use App\Http\Controllers\Api\V1\FabricStockController;
 use App\Http\Controllers\Api\V1\InventorySummaryController;
 use App\Http\Controllers\Api\V1\ProductController;
+use App\Http\Controllers\Api\V1\ProductionBatchController;
+use App\Http\Controllers\Api\V1\ProductionStageController;
 use App\Http\Controllers\Api\V1\PurchaseController;
 use App\Http\Controllers\Api\V1\StockItemController;
 use App\Http\Controllers\Api\V1\StockMovementController;
@@ -61,3 +63,20 @@ Route::get('stock-items/barcode/{barcode}', [StockItemController::class, 'barcod
 Route::get('stock-items/{item}', [StockItemController::class, 'show'])->whereNumber('item')->name('stock-items.show');
 Route::match(['put', 'patch'], 'stock-items/{item}', [StockItemController::class, 'update'])->whereNumber('item')->name('stock-items.update');
 Route::get('stock-movements', [StockMovementController::class, 'index'])->name('stock-movements.index');
+
+Route::prefix('production/stages')->middleware('feature:manufacturing')->name('production.stages.')->group(function () {
+    Route::get('/', [ProductionStageController::class, 'index'])->name('index');
+    Route::post('/', [ProductionStageController::class, 'store'])->name('store');
+    Route::get('{stage}', [ProductionStageController::class, 'show'])->whereNumber('stage')->name('show');
+    Route::match(['put', 'patch'], '{stage}', [ProductionStageController::class, 'update'])->whereNumber('stage')->name('update');
+});
+
+Route::prefix('production/batches')->middleware('feature:manufacturing')->name('production.batches.')->group(function () {
+    Route::get('/', [ProductionBatchController::class, 'index'])->name('index');
+    Route::post('/', [ProductionBatchController::class, 'store'])->name('store');
+    Route::get('{batch}', [ProductionBatchController::class, 'show'])->whereNumber('batch')->name('show');
+    Route::post('{batch}/fabric', [ProductionBatchController::class, 'issueFabric'])->whereNumber('batch')->name('fabric');
+    Route::post('{batch}/stages', [ProductionBatchController::class, 'addStage'])->whereNumber('batch')->name('stages');
+    Route::post('{batch}/complete', [ProductionBatchController::class, 'complete'])->whereNumber('batch')->name('complete');
+    Route::post('{batch}/cancel', [ProductionBatchController::class, 'cancel'])->whereNumber('batch')->name('cancel');
+});
