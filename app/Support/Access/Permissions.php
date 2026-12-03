@@ -34,13 +34,19 @@ final class Permissions
 
     public const PURCHASES_CREATE = 'purchases.create';
 
+    public const PURCHASES_PAY = 'purchases.pay';
+
     public const INVENTORY_VIEW = 'inventory.view';
 
     public const INVENTORY_MANAGE = 'inventory.manage';
 
+    public const INVENTORY_WRITEOFF = 'inventory.writeoff';
+
     public const PRODUCTION_VIEW = 'production.view';
 
     public const PRODUCTION_MANAGE = 'production.manage';
+
+    public const PRODUCTION_CONFIGURE = 'production.configure';
 
     public const DISTRIBUTION_VIEW = 'distribution.view';
 
@@ -64,6 +70,10 @@ final class Permissions
 
     public const SALES_CREATE = 'sales.create';
 
+    public const SALES_RETURN = 'sales.return';
+
+    public const SALES_DISCOUNT = 'sales.discount';
+
     public const RECOVERIES_VIEW_OWN = 'recoveries.view_own';
 
     public const RECOVERIES_VIEW_ALL = 'recoveries.view_all';
@@ -79,6 +89,10 @@ final class Permissions
     public const COMMISSION_VIEW = 'commission.view';
 
     public const COMMISSION_MANAGE = 'commission.manage';
+
+    public const EXPENSES_VIEW = 'expenses.view';
+
+    public const EXPENSES_MANAGE = 'expenses.manage';
 
     public const REPORTS_VIEW = 'reports.view';
 
@@ -96,17 +110,18 @@ final class Permissions
             'roles' => [self::ROLES_VIEW, self::ROLES_MANAGE],
             'settings' => [self::SETTINGS_VIEW, self::SETTINGS_MANAGE],
             'suppliers' => [self::SUPPLIERS_VIEW, self::SUPPLIERS_MANAGE],
-            'purchases' => [self::PURCHASES_VIEW, self::PURCHASES_CREATE],
-            'inventory' => [self::INVENTORY_VIEW, self::INVENTORY_MANAGE],
-            'production' => [self::PRODUCTION_VIEW, self::PRODUCTION_MANAGE],
+            'purchases' => [self::PURCHASES_VIEW, self::PURCHASES_CREATE, self::PURCHASES_PAY],
+            'inventory' => [self::INVENTORY_VIEW, self::INVENTORY_MANAGE, self::INVENTORY_WRITEOFF],
+            'production' => [self::PRODUCTION_VIEW, self::PRODUCTION_MANAGE, self::PRODUCTION_CONFIGURE],
             'distribution' => [self::DISTRIBUTION_VIEW, self::DISTRIBUTION_ISSUE],
             'villages' => [self::VILLAGES_VIEW, self::VILLAGES_MANAGE],
             'representatives' => [self::REPRESENTATIVES_VIEW, self::REPRESENTATIVES_MANAGE],
             'customers' => [self::CUSTOMERS_VIEW, self::CUSTOMERS_MANAGE],
-            'sales' => [self::SALES_VIEW_OWN, self::SALES_VIEW_ALL, self::SALES_CREATE],
+            'sales' => [self::SALES_VIEW_OWN, self::SALES_VIEW_ALL, self::SALES_CREATE, self::SALES_RETURN, self::SALES_DISCOUNT],
             'recoveries' => [self::RECOVERIES_VIEW_OWN, self::RECOVERIES_VIEW_ALL, self::RECOVERIES_CREATE],
             'accounts' => [self::ACCOUNTS_VIEW_OWN, self::ACCOUNTS_VIEW, self::ACCOUNTS_MANAGE],
             'commission' => [self::COMMISSION_VIEW, self::COMMISSION_MANAGE],
+            'expenses' => [self::EXPENSES_VIEW, self::EXPENSES_MANAGE],
             'reports' => [self::REPORTS_VIEW],
             'audit' => [self::AUDIT_VIEW],
         ];

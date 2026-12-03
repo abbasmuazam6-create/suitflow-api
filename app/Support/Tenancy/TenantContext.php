@@ -65,6 +65,14 @@ final class TenantContext
         return $this->business()?->featureEnabled($key) ?? false;
     }
 
+    /**
+     * Refuse (403) when an option is switched off for the current business.
+     */
+    public function requireFeature(string $key): void
+    {
+        abort_unless($this->featureEnabled($key), 403, 'This option is not enabled for your business.');
+    }
+
     public function isBypassed(): bool
     {
         return $this->bypassed;

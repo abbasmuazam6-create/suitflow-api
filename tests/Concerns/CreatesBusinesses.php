@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\AccessProvisioner;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Support\Str;
+use Laravel\Sanctum\Sanctum;
 use Spatie\Permission\Models\Role;
 
 /**
@@ -66,5 +67,22 @@ trait CreatesBusinesses
         // Reload so column defaults (is_active) are present, as they are for a
         // user loaded from the database in a real request.
         return User::query()->findOrFail($admin->id);
+    }
+
+    /**
+     * Sign in as a fresh copy of the user, the way a new request would load
+     * them (so business options changed in the test are seen).
+     */
+    protected function as(User $user): static
+    {
+        Sanctum::actingAs(User::query()->findOrFail($user->id));
+
+        return $this;
+    }
+
+    protected function feature(Business $business, string $key, bool $enabled): void
+    {
+        $business->setFeature($key, $enabled);
+        $business->save();
     }
 }

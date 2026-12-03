@@ -60,4 +60,6 @@ Route::middleware(['auth:sanctum', 'tenant'])->group(function () {
     Route::post('users/{user}/disable', [UserController::class, 'disable'])->whereNumber('user')->name('users.disable');
     Route::post('users/{user}/enable', [UserController::class, 'enable'])->whereNumber('user')->name('users.enable');
     Route::put('users/{user}/roles', [UserRoleController::class, 'update'])->whereNumber('user')->name('users.roles.update');
+
+    require __DIR__.'/modules.php';
 });
