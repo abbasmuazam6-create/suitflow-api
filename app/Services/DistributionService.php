@@ -9,7 +9,6 @@ use App\Models\StockItem;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -59,7 +58,7 @@ class DistributionService
         }
 
         return DB::transaction(function () use ($data, $user, $rep, $issue): Distribution {
-            $items = $this->resolve($data);
+            $items = $this->stock->lockMany($data['stock_item_ids'] ?? [], $data['barcodes'] ?? []);
 
             $distribution = Distribution::query()->create([
                 'representative_id' => $rep->getKey(),
@@ -95,35 +94,5 @@ class DistributionService
 
             return $this->find($distribution->getKey());
         });
-    }
-
-    /**
-     * The suits named by ids or scanned barcodes, locked for the update.
-     *
-     * @param  array<string, mixed>  $data
-     * @return Collection<int, StockItem>
-     */
-    private function resolve(array $data)
-    {
-        $ids = array_values(array_unique(array_map('intval', $data['stock_item_ids'] ?? [])));
-        $barcodes = array_values(array_unique(array_map('strval', $data['barcodes'] ?? [])));
-
-        $items = StockItem::query()
-            ->where(fn (Builder $q) => $q->whereIn('id', $ids)->orWhereIn('barcode', $barcodes))
-            ->lockForUpdate()
-            ->get();
-
-        $missingIds = array_diff($ids, $items->pluck('id')->all());
-        $missingCodes = array_diff($barcodes, $items->pluck('barcode')->all());
-
-        if ($missingIds !== [] || $missingCodes !== [] || $items->isEmpty()) {
-            $names = array_merge(array_map(fn ($id) => "#$id", $missingIds), $missingCodes);
-
-            throw ValidationException::withMessages([
-                'items' => ['Not found: '.implode(', ', $names ?: ['no suits given']).'.'],
-            ]);
-        }
-
-        return $items;
     }
 }

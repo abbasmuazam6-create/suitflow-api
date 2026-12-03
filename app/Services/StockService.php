@@ -78,6 +78,38 @@ class StockService
     }
 
     /**
+     * The suits named by ids or scanned barcodes, locked for the update. Every
+     * one must exist in this business or the whole request is refused.
+     *
+     * @param  list<int|string>  $ids
+     * @param  list<string>  $barcodes
+     * @return Collection<int, StockItem>
+     */
+    public function lockMany(array $ids, array $barcodes): Collection
+    {
+        $ids = array_values(array_unique(array_map('intval', $ids)));
+        $barcodes = array_values(array_unique(array_map('strval', $barcodes)));
+
+        $items = StockItem::query()
+            ->where(fn (Builder $q) => $q->whereIn('id', $ids)->orWhereIn('barcode', $barcodes))
+            ->lockForUpdate()
+            ->get();
+
+        $missingIds = array_diff($ids, $items->pluck('id')->all());
+        $missingCodes = array_diff($barcodes, $items->pluck('barcode')->all());
+
+        if ($missingIds !== [] || $missingCodes !== [] || $items->isEmpty()) {
+            $names = array_merge(array_map(fn ($id) => "#$id", $missingIds), $missingCodes);
+
+            throw ValidationException::withMessages([
+                'items' => ['Not found: '.implode(', ', $names ?: ['no suits given']).'.'],
+            ]);
+        }
+
+        return $items;
+    }
+
+    /**
      * @param  array<string, mixed>  $filters
      * @return LengthAwarePaginator<int, StockItem>
      */

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Customer;
 use App\Services\Concerns\CrudService;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -14,6 +15,8 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class CustomerService extends CrudService
 {
+    public function __construct(private readonly CustomerAccountService $accounts) {}
+
     protected function model(): string
     {
         return Customer::class;
@@ -39,8 +42,26 @@ class CustomerService extends CrudService
 
     public function findFor(int $id, ?int $ownRepresentativeId): Customer
     {
-        return $this->query()
+        $customer = $this->query()
             ->when($ownRepresentativeId !== null, fn (Builder $q) => $q->where('representative_id', $ownRepresentativeId))
             ->findOrFail($id);
+
+        return $this->withBalance($customer);
+    }
+
+    public function paginate(array $filters = [], int $perPage = 25): LengthAwarePaginator
+    {
+        $page = parent::paginate($filters, $perPage);
+        $balances = $this->accounts->balances($page->getCollection()->pluck('id')->map(fn ($id) => (int) $id)->all());
+        $page->getCollection()->each(fn (Customer $c) => $c->setAttribute('balance', $balances[$c->getKey()] ?? 0));
+
+        return $page;
+    }
+
+    private function withBalance(Customer $customer): Customer
+    {
+        $customer->setAttribute('balance', $this->accounts->balance($customer->getKey()));
+
+        return $customer;
     }
 }

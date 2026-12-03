@@ -25,6 +25,7 @@ class CustomerResource extends JsonResource
             'representative_id' => $this->representative_id,
             'credit_limit' => $this->credit_limit,
             'opening_balance' => $this->opening_balance,
+            'balance' => $this->when($this->resource->getAttribute('balance') !== null, fn () => $this->resource->getAttribute('balance')),
             'notes' => $this->notes,
             'is_active' => $this->is_active,
             'created_at' => $this->created_at?->toIso8601String(),

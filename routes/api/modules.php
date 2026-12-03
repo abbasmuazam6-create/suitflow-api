@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\CustomerController;
+use App\Http\Controllers\Api\V1\CustomerLedgerController;
 use App\Http\Controllers\Api\V1\DistributionController;
 use App\Http\Controllers\Api\V1\FabricController;
 use App\Http\Controllers\Api\V1\FabricStockController;
@@ -9,7 +10,9 @@ use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\ProductionBatchController;
 use App\Http\Controllers\Api\V1\ProductionStageController;
 use App\Http\Controllers\Api\V1\PurchaseController;
+use App\Http\Controllers\Api\V1\RecoveryController;
 use App\Http\Controllers\Api\V1\RepresentativeController;
+use App\Http\Controllers\Api\V1\SaleController;
 use App\Http\Controllers\Api\V1\StockItemController;
 use App\Http\Controllers\Api\V1\StockMovementController;
 use App\Http\Controllers\Api\V1\SupplierController;
@@ -112,4 +115,19 @@ Route::prefix('distributions')->name('distributions.')->group(function () {
     Route::get('/', [DistributionController::class, 'index'])->name('index');
     Route::post('/', [DistributionController::class, 'store'])->name('store');
     Route::get('{distribution}', [DistributionController::class, 'show'])->whereNumber('distribution')->name('show');
+});
+
+Route::get('customers/{customer}/ledger', [CustomerLedgerController::class, 'show'])->whereNumber('customer')->name('customers.ledger');
+
+Route::prefix('sales')->name('sales.')->group(function () {
+    Route::get('/', [SaleController::class, 'index'])->name('index');
+    Route::post('/', [SaleController::class, 'store'])->name('store');
+    Route::get('{sale}', [SaleController::class, 'show'])->whereNumber('sale')->name('show');
+    Route::post('{sale}/returns', [SaleController::class, 'storeReturn'])->whereNumber('sale')->middleware('feature:sale_returns')->name('returns.store');
+});
+
+Route::prefix('recoveries')->middleware('feature:credit_sales')->name('recoveries.')->group(function () {
+    Route::get('/', [RecoveryController::class, 'index'])->name('index');
+    Route::post('/', [RecoveryController::class, 'store'])->name('store');
+    Route::get('{recovery}', [RecoveryController::class, 'show'])->whereNumber('recovery')->name('show');
 });
