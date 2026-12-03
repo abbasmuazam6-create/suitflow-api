@@ -88,19 +88,24 @@ class StockService
             ->when($filters['status'] ?? null, fn (Builder $q, $v) => $q->where('status', $v))
             ->when($filters['product_id'] ?? null, fn (Builder $q, $v) => $q->where('product_id', $v))
             ->when($filters['representative_id'] ?? null, fn (Builder $q, $v) => $q->where('representative_id', $v))
+            ->when($filters['own_representative_id'] ?? null, fn (Builder $q, $v) => $q->where('representative_id', $v)->where('status', StockItem::WITH_REPRESENTATIVE))
             ->when($filters['q'] ?? null, fn (Builder $q, $v) => $q->where('barcode', 'like', LikePattern::contains((string) $v)))
             ->orderByDesc('id')
             ->paginate($perPage);
     }
 
-    public function findItem(int $id): StockItem
+    public function findItem(int $id, ?int $ownRepresentativeId = null): StockItem
     {
-        return StockItem::query()->with('product')->findOrFail($id);
+        return StockItem::query()->with('product')
+            ->when($ownRepresentativeId !== null, fn (Builder $q) => $q->where('representative_id', $ownRepresentativeId)->where('status', StockItem::WITH_REPRESENTATIVE))
+            ->findOrFail($id);
     }
 
-    public function findByBarcode(string $barcode): StockItem
+    public function findByBarcode(string $barcode, ?int $ownRepresentativeId = null): StockItem
     {
-        return StockItem::query()->with('product')->where('barcode', $barcode)->firstOrFail();
+        return StockItem::query()->with('product')->where('barcode', $barcode)
+            ->when($ownRepresentativeId !== null, fn (Builder $q) => $q->where('representative_id', $ownRepresentativeId)->where('status', StockItem::WITH_REPRESENTATIVE))
+            ->firstOrFail();
     }
 
     /**

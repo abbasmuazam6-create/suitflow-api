@@ -8,6 +8,7 @@ use App\Http\Requests\Api\V1\ListStockItemsRequest;
 use App\Http\Requests\Api\V1\UpdateStockItemRequest;
 use App\Http\Requests\Api\V1\WriteOffStockRequest;
 use App\Http\Resources\Api\V1\StockItemResource;
+use App\Services\AccessScope;
 use App\Services\StockService;
 use App\Support\Access\Permissions;
 use Illuminate\Http\JsonResponse;
@@ -18,12 +19,23 @@ class StockItemController extends Controller
 {
     use ChecksPermissions;
 
-    public function __construct(private readonly StockService $stock) {}
+    public function __construct(
+        private readonly StockService $stock,
+        private readonly AccessScope $scope,
+    ) {}
+
+    private function own(Request $request): ?int
+    {
+        return $this->scope->representativeId($request->user(), Permissions::INVENTORY_MANAGE, Permissions::SALES_VIEW_ALL);
+    }
 
     public function index(ListStockItemsRequest $request): AnonymousResourceCollection
     {
+        $filters = $request->safe()->except('per_page');
+        $filters['own_representative_id'] = $this->own($request);
+
         return StockItemResource::collection($this->stock->paginateItems(
-            $request->safe()->except('per_page'),
+            $filters,
             (int) ($request->validated('per_page') ?: 25),
         ));
     }
@@ -32,14 +44,14 @@ class StockItemController extends Controller
     {
         $this->allow($request, Permissions::INVENTORY_VIEW);
 
-        return new StockItemResource($this->stock->findItem($item));
+        return new StockItemResource($this->stock->findItem($item, $this->own($request)));
     }
 
     public function barcode(Request $request, string $barcode): StockItemResource
     {
         $this->allow($request, Permissions::INVENTORY_VIEW);
 
-        return new StockItemResource($this->stock->findByBarcode($barcode));
+        return new StockItemResource($this->stock->findByBarcode($barcode, $this->own($request)));
     }
 
     public function update(UpdateStockItemRequest $request, int $item): StockItemResource

@@ -59,6 +59,7 @@ final class RoleTemplates
                 'name' => 'Representative',
                 'permissions' => [
                     Permissions::INVENTORY_VIEW,
+                    Permissions::VILLAGES_VIEW,
                     Permissions::CUSTOMERS_VIEW,
                     Permissions::CUSTOMERS_MANAGE,
                     Permissions::SALES_VIEW_OWN,

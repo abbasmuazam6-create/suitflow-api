@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Api\V1\CustomerController;
+use App\Http\Controllers\Api\V1\DistributionController;
 use App\Http\Controllers\Api\V1\FabricController;
 use App\Http\Controllers\Api\V1\FabricStockController;
 use App\Http\Controllers\Api\V1\InventorySummaryController;
@@ -7,12 +9,14 @@ use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\ProductionBatchController;
 use App\Http\Controllers\Api\V1\ProductionStageController;
 use App\Http\Controllers\Api\V1\PurchaseController;
+use App\Http\Controllers\Api\V1\RepresentativeController;
 use App\Http\Controllers\Api\V1\StockItemController;
 use App\Http\Controllers\Api\V1\StockMovementController;
 use App\Http\Controllers\Api\V1\SupplierController;
 use App\Http\Controllers\Api\V1\SupplierLedgerController;
 use App\Http\Controllers\Api\V1\SupplierPaymentController;
 use App\Http\Controllers\Api\V1\SupplierReturnController;
+use App\Http\Controllers\Api\V1\VillageController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -79,4 +83,33 @@ Route::prefix('production/batches')->middleware('feature:manufacturing')->name('
     Route::post('{batch}/stages', [ProductionBatchController::class, 'addStage'])->whereNumber('batch')->name('stages');
     Route::post('{batch}/complete', [ProductionBatchController::class, 'complete'])->whereNumber('batch')->name('complete');
     Route::post('{batch}/cancel', [ProductionBatchController::class, 'cancel'])->whereNumber('batch')->name('cancel');
+});
+
+Route::prefix('villages')->name('villages.')->group(function () {
+    Route::get('/', [VillageController::class, 'index'])->name('index');
+    Route::post('/', [VillageController::class, 'store'])->name('store');
+    Route::get('{village}', [VillageController::class, 'show'])->whereNumber('village')->name('show');
+    Route::match(['put', 'patch'], '{village}', [VillageController::class, 'update'])->whereNumber('village')->name('update');
+});
+
+Route::get('representatives/me', [RepresentativeController::class, 'me'])->name('representatives.me');
+
+Route::prefix('representatives')->name('representatives.')->group(function () {
+    Route::get('/', [RepresentativeController::class, 'index'])->name('index');
+    Route::post('/', [RepresentativeController::class, 'store'])->name('store');
+    Route::get('{representative}', [RepresentativeController::class, 'show'])->whereNumber('representative')->name('show');
+    Route::match(['put', 'patch'], '{representative}', [RepresentativeController::class, 'update'])->whereNumber('representative')->name('update');
+});
+
+Route::prefix('customers')->name('customers.')->group(function () {
+    Route::get('/', [CustomerController::class, 'index'])->name('index');
+    Route::post('/', [CustomerController::class, 'store'])->name('store');
+    Route::get('{customer}', [CustomerController::class, 'show'])->whereNumber('customer')->name('show');
+    Route::match(['put', 'patch'], '{customer}', [CustomerController::class, 'update'])->whereNumber('customer')->name('update');
+});
+
+Route::prefix('distributions')->name('distributions.')->group(function () {
+    Route::get('/', [DistributionController::class, 'index'])->name('index');
+    Route::post('/', [DistributionController::class, 'store'])->name('store');
+    Route::get('{distribution}', [DistributionController::class, 'show'])->whereNumber('distribution')->name('show');
 });
