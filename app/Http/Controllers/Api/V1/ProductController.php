@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Http\Controllers\Concerns\ChecksPermissions;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\ListProductsRequest;
 use App\Http\Requests\Api\V1\StoreProductRequest;
 use App\Http\Requests\Api\V1\UpdateProductRequest;
 use App\Http\Resources\Api\V1\ProductResource;
-use App\Http\Controllers\Concerns\ChecksPermissions;
 use App\Services\ProductService;
 use App\Support\Access\Permissions;
 use Illuminate\Http\JsonResponse;

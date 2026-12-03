@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Http\Controllers\Concerns\ChecksPermissions;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\ListSuppliersRequest;
 use App\Http\Requests\Api\V1\StoreSupplierRequest;
 use App\Http\Requests\Api\V1\UpdateSupplierRequest;
 use App\Http\Resources\Api\V1\SupplierResource;
-use App\Http\Controllers\Concerns\ChecksPermissions;
 use App\Services\SupplierService;
 use App\Support\Access\Permissions;
 use Illuminate\Http\JsonResponse;

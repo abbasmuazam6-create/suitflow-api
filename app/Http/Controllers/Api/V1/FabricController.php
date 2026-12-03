@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Http\Controllers\Concerns\ChecksPermissions;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\ListFabricsRequest;
 use App\Http\Requests\Api\V1\StoreFabricRequest;
 use App\Http\Requests\Api\V1\UpdateFabricRequest;
 use App\Http\Resources\Api\V1\FabricResource;
-use App\Http\Controllers\Concerns\ChecksPermissions;
 use App\Services\FabricService;
 use App\Support\Access\Permissions;
 use Illuminate\Http\JsonResponse;

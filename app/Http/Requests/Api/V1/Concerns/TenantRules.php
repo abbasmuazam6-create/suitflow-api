@@ -3,9 +3,9 @@
 namespace App\Http\Requests\Api\V1\Concerns;
 
 use App\Support\Tenancy\TenantContext;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Exists;
 use Illuminate\Validation\Rules\Unique;
-use Illuminate\Validation\Rule;
 
 /**
  * Validation rules that stay inside the current business, so a request can
