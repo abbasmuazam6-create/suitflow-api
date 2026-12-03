@@ -9,6 +9,7 @@ use App\Models\StockItem;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -100,7 +101,7 @@ class DistributionService
      * The suits named by ids or scanned barcodes, locked for the update.
      *
      * @param  array<string, mixed>  $data
-     * @return \Illuminate\Support\Collection<int, StockItem>
+     * @return Collection<int, StockItem>
      */
     private function resolve(array $data)
     {
