@@ -69,8 +69,8 @@ class AccountingTest extends TestCase
         ])->assertCreated();
 
         // two cash sales (20000), one credit sale of 10000 with 2000 paid
-        $this->postJson('/api/v1/sales', ['customer_id' => $customer, 'sold_on' => '2026-12-02', 'payment_type' => 'cash', 'barcodes' => [$items[0]->barcode, $items[1]->barcode]])->assertCreated();
-        $sale = $this->postJson('/api/v1/sales', ['customer_id' => $customer, 'sold_on' => '2026-12-03', 'payment_type' => 'credit', 'paid' => 2000, 'barcodes' => [$items[2]->barcode]])->assertCreated()->json('data');
+        $this->postJson('/api/v1/sales', ['customer_id' => $customer, 'representative_id' => $rep, 'sold_on' => '2026-12-02', 'payment_type' => 'cash', 'barcodes' => [$items[0]->barcode, $items[1]->barcode]])->assertCreated();
+        $sale = $this->postJson('/api/v1/sales', ['customer_id' => $customer, 'representative_id' => $rep, 'sold_on' => '2026-12-03', 'payment_type' => 'credit', 'paid' => 2000, 'barcodes' => [$items[2]->barcode]])->assertCreated()->json('data');
         $this->postJson('/api/v1/recoveries', ['customer_id' => $customer, 'amount' => 3000, 'received_on' => '2026-12-04'])->assertCreated();
         // the credit sale comes back, 1000 refunded in cash
         $this->postJson("/api/v1/sales/{$sale['id']}/returns", ['returned_on' => '2026-12-05', 'sale_item_ids' => [$sale['items'][0]['id']], 'refund_amount' => 1000])->assertCreated();
