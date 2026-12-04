@@ -6,6 +6,7 @@ use App\Models\Customer;
 use App\Services\Concerns\CrudService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * Customers. When `own_representative_id` is in the filters (or passed to
@@ -56,6 +57,16 @@ class CustomerService extends CrudService
         $page->getCollection()->each(fn (Customer $c) => $c->setAttribute('balance', $balances[$c->getKey()] ?? 0));
 
         return $page;
+    }
+
+    public function update(Model $model, array $data): Customer
+    {
+        $balance = $model->getAttribute('balance');
+        $model->offsetUnset('balance');
+        $model->fill($data)->save();
+        $model->setAttribute('balance', $balance);
+
+        return $model;
     }
 
     private function withBalance(Customer $customer): Customer
