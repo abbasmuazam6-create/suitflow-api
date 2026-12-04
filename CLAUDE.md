@@ -119,6 +119,26 @@ roadmap tick-boxes.
   `UserPolicy` and `RoleService::assign()`; keep it when adding user features.
 - Disabling a user, or someone else setting their password, revokes their tokens.
 
+## Business options and modules (done)
+
+- Per-business options (`App\Support\Features`, 17 keys, default on) are switched
+  by the super admin and exposed in `/auth/me` as `business.features`. Guard
+  routes with `feature:<key>` or `TenantContext::requireFeature()`. See
+  `docs/02-architecture.md` for the module list.
+- Business routes live in `routes/api/modules.php`. Simple CRUD entities were
+  generated (Service extends `Services\Concerns\CrudService`, Store/Update/List
+  requests, Resource, Controller). Controllers take `int $id`, never route-model
+  binding. Form requests authorize with `$user->can(Permissions::X)`; controllers
+  use `ChecksPermissions::allow()`.
+- Request rules that reference rows use `TenantRules` (`existsInBusiness`,
+  `uniqueInBusiness`) so another business's ids are refused.
+- A user linked to a representative record (and without the matching "all"
+  permission) is limited to their own records through `AccessScope`.
+- Uploads from the phone carry `client_uuid`; repeating one returns the saved
+  record.
+- `AuditObserver` (registered in `AppServiceProvider`) writes audit rows; add a
+  new business model to its list.
+
 ## Tests and style
 
 - A feature test for every endpoint, and a tenancy test for every tenant model

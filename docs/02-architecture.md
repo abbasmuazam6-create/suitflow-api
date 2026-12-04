@@ -214,6 +214,75 @@ Rules:
 6. **Atomic creation.** Creating a user with roles is one transaction: if the
    roles are refused, the user is not created.
 
+## Business options (switched by the super admin)
+
+The product is "all options, no limitations": every capability exists, and the
+ones some businesses will not want can be switched off per business by the super
+admin (web dashboard create and edit pages, or the `features` map of
+`/api/v1/admin/businesses`). The catalogue is `App\Support\Features`; values
+live in `businesses.settings.features.<key>` (manufacturing stays under the older
+`manufacturing_enabled`), default on.
+
+Keys: manufacturing, quality_check, barcode_labels, stock_write_offs,
+supplier_credit, supplier_returns, credit_sales, credit_limits, discounts,
+sale_returns, offline_sync, commission, settlements, expenses, profit_reports,
+reports, audit_log.
+
+- Routes are guarded with the `feature:<key>` middleware (403 "This option is not
+  enabled for your business."). Services call `TenantContext::requireFeature()`
+  for options that live inside an endpoint (credit sales, discounts, quality
+  check rejects).
+- `/auth/me` returns `business.features` so the app hides what is off.
+- Roles and permissions decide *who*; options decide *whether the business has
+  the capability at all*.
+
+## Business modules
+
+All under `/api/v1`, behind `auth:sanctum` + `tenant` (routes in
+`routes/api/modules.php`). Quantities are integer thousandths
+(`App\Support\Quantity`); money is integer minor units.
+
+- **Suppliers, fabric, products, purchases** (fabric or finished suits),
+  supplier payments, supplier returns, supplier ledger. Finished suits get
+  barcodes `SF000001` from per-business counters.
+- **Inventory**: stock items with status (in_warehouse, with_representative,
+  sold, written_off, returned_to_supplier), movements, labels, write-offs,
+  fabric stock with weighted average cost. Cost prices are hidden from people
+  without inventory/purchasing/accounts access.
+- **Manufacturing** (`manufacturing`): production stages are data per business
+  (defaults Cutting, Embroidery, Finishing, Quality check), batches, fabric
+  issue, stage entries (in = out + rejected; rejects need `quality_check`),
+  completion creates barcoded stock with an equal share of fabric and labour cost.
+- **Villages, representatives, customers**: a representative may be linked to an
+  app login and covers villages; customers belong to a village and
+  representative.
+- **Distribution**: issue stock to a representative and take it back by ids or
+  scanned barcodes.
+- **Representative scoping**: `AccessScope` limits a user who is linked to a
+  representative (and lacks the matching "all" permission) to their own
+  customers, stock, sales, recoveries, settlements and account. Users not linked
+  to a representative are limited by permissions only.
+- **Sales** (cash or credit; discounts need `discounts` and `sales.discount`;
+  credit needs `credit_sales`; limits need `credit_limits`), **returns**
+  (`sale_returns`; restock the suit, credit minus any cash refund) and
+  **recoveries**. Customer balance = opening + unpaid part of sales -
+  recoveries - net returns; `GET /customers/{id}/ledger`.
+- **Offline sync** (`offline_sync`): `GET /sync/pull?since=` and
+  `POST /sync/push`. Sales, recoveries and returns carry a `client_uuid`; a
+  repeated upload returns the saved record (200 instead of 201, `duplicate`
+  in push). The server decides stock conflicts: a sale of a suit that is no
+  longer available is refused for that entry only and reported back.
+- **Commission** (`commission`): rules are data (percent in hundredths of a
+  percent or fixed per suit; earned on sale or on collection); a representative
+  points to one rule. Computed on demand for any period.
+- **Representative account and settlements** (`settlements`): balance (positive =
+  the representative owes the business) = opening + cash collected - cash handed
+  over - commission paid.
+- **Expenses** (`expenses`), **profit and loss** (`profit_reports`; sections for
+  options that are off are null), **dashboard**, **reports** (`reports`: sales,
+  stock, receivables, representatives; JSON, the app prints) and **audit log**
+  (`audit_log`; `AuditObserver` records creates and changes of business records).
+
 ## Code style and tests
 
 - Format with Laravel Pint before committing.
@@ -225,11 +294,17 @@ Rules:
 
 ## Open decisions
 
-- Commission model details (per representative, per product, percentage or fixed).
-- Offline sync conflict rules (who wins when a record changes on two devices).
-- Credit sales, returns and stock write-offs.
+- Notifications and push messages.
+- Hosted deployment and backups.
+- Whether commission rules should be snapshotted per sale (today they are
+  computed from the representative's current rule).
 
 ## Decided
+
+- Commission, offline sync, credit sales, returns and write-offs are built with
+  sensible defaults and every optional capability is a per-business option.
+- Offline: sales, recoveries and returns are append-only with a `client_uuid`;
+  the server decides stock conflicts per entry.
 
 - Roles and permissions: Spatie `laravel-permission` with teams (see above).
 - Urdu and English from day one (RTL-ready app; the API returns data, not

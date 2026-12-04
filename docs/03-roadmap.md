@@ -15,11 +15,14 @@
       user to another business. The Flutter app has no super admin screens.
 - [x] Flutter foundation: design tokens (light and dark), shared widgets,
       English and Urdu with RTL, sign-in, session restore, permission-driven home
-- [ ] Suppliers, fabric and finished-suit purchases
-- [ ] Finished goods inventory with barcodes
-- [ ] Manufacturing stages and batches
-- [ ] Villages, customers, representatives; stock distribution
-- [ ] Sales and recoveries (offline-friendly sync endpoints)
-- [ ] Accounts, commission, settlement
-- [ ] PDF reports and dashboards
-- [ ] Audit log, notifications, hardening, deployment
+- [x] Business options the super admin can switch per business
+- [x] Suppliers, fabric and finished-suit purchases
+- [x] Finished goods inventory with barcodes
+- [x] Manufacturing stages and batches
+- [x] Villages, customers, representatives; stock distribution
+- [x] Sales, returns and recoveries; offline sync endpoints
+- [x] Accounts, commission, settlement, expenses, profit and loss
+- [x] Dashboard and report endpoints (printing is done by the app)
+- [x] Audit log
+- [ ] Notifications, hardening, deployment
+- [ ] Flutter screens for every module (in progress)
