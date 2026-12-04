@@ -4,9 +4,7 @@ namespace App\Services;
 
 use App\Models\Customer;
 use App\Models\Product;
-use App\Models\Recovery;
 use App\Models\Sale;
-use App\Models\SaleReturn;
 use App\Models\StockItem;
 use App\Models\User;
 use App\Models\Village;
