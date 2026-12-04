@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\V1\SupplierController;
 use App\Http\Controllers\Api\V1\SupplierLedgerController;
 use App\Http\Controllers\Api\V1\SupplierPaymentController;
 use App\Http\Controllers\Api\V1\SupplierReturnController;
+use App\Http\Controllers\Api\V1\SyncController;
 use App\Http\Controllers\Api\V1\VillageController;
 use Illuminate\Support\Facades\Route;
 
@@ -130,4 +131,9 @@ Route::prefix('recoveries')->middleware('feature:credit_sales')->name('recoverie
     Route::get('/', [RecoveryController::class, 'index'])->name('index');
     Route::post('/', [RecoveryController::class, 'store'])->name('store');
     Route::get('{recovery}', [RecoveryController::class, 'show'])->whereNumber('recovery')->name('show');
+});
+
+Route::prefix('sync')->middleware('feature:offline_sync')->name('sync.')->group(function () {
+    Route::get('pull', [SyncController::class, 'pull'])->name('pull');
+    Route::post('push', [SyncController::class, 'push'])->name('push');
 });
