@@ -25,4 +25,5 @@
 - [x] Dashboard and report endpoints (printing is done by the app)
 - [x] Audit log
 - [ ] Notifications, hardening, deployment
-- [ ] Flutter screens for every module (in progress)
+- [x] Flutter screens for every module (generic list, form, detail, reports)
+- [ ] Flutter offline database and sync queue; remember the language; bundle the Urdu font
