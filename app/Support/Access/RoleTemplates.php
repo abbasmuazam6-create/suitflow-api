@@ -76,6 +76,8 @@ final class RoleTemplates
                 'permissions' => [
                     Permissions::ACCOUNTS_VIEW,
                     Permissions::ACCOUNTS_MANAGE,
+                    Permissions::CUSTOMERS_VIEW,
+                    Permissions::REPRESENTATIVES_VIEW,
                     Permissions::COMMISSION_VIEW,
                     Permissions::COMMISSION_MANAGE,
                     Permissions::SALES_VIEW_ALL,
