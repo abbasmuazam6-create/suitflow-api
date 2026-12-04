@@ -94,7 +94,7 @@ class AccountingTest extends TestCase
         // collected: 20000 + 2000 + 3000 - 1000 refund = 24000; opening 1000
         $this->getJson("/api/v1/representatives/{$t['rep']}/account")->assertOk()
             ->assertJsonPath('data.collected.total', 24000)->assertJsonPath('data.balance', 25000)
-            ->assertJsonPath('data.commission.earned', 0)->assertJsonPath('data.stock_held.count', 1)->assertJsonPath('data.stock_held.value', 10000);
+            ->assertJsonPath('data.commission.earned', 0)->assertJsonPath('data.stock_held.count', 2)->assertJsonPath('data.stock_held.value', 20000);
 
         $this->getJson("/api/v1/representatives/{$t['rep']}/account?from=2026-12-04&to=2026-12-05")->assertOk()
             ->assertJsonPath('data.opening_balance', 0)->assertJsonPath('data.collected.total', 2000);
