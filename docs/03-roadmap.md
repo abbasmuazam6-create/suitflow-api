@@ -26,4 +26,4 @@
 - [x] Audit log
 - [ ] Notifications, hardening, deployment
 - [x] Flutter screens for every module (generic list, form, detail, reports)
-- [ ] Flutter offline database and sync queue; remember the language; bundle the Urdu font
+- [ ] Flutter offline database and sync queue (optional, later)
