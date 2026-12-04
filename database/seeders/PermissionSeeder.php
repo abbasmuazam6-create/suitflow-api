@@ -20,7 +20,7 @@ class PermissionSeeder extends Seeder
         $access->syncPermissions();
 
         // Give every existing business the new permissions and its starting stages.
-        $tenant->withoutTenancy(function () use ($access): void {
+        $tenant->withoutTenancy(function () use ($access, $stages): void {
             Business::query()->each(function (Business $business) use ($access, $stages): void {
                 $access->provisionRoles($business);
                 $stages->seedDefaults($business);
