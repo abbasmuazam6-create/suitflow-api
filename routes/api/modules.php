@@ -1,18 +1,23 @@
 <?php
 
+use App\Http\Controllers\Api\V1\CommissionRuleController;
 use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\CustomerLedgerController;
 use App\Http\Controllers\Api\V1\DistributionController;
+use App\Http\Controllers\Api\V1\ExpenseController;
 use App\Http\Controllers\Api\V1\FabricController;
 use App\Http\Controllers\Api\V1\FabricStockController;
 use App\Http\Controllers\Api\V1\InventorySummaryController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\ProductionBatchController;
 use App\Http\Controllers\Api\V1\ProductionStageController;
+use App\Http\Controllers\Api\V1\ProfitLossController;
 use App\Http\Controllers\Api\V1\PurchaseController;
 use App\Http\Controllers\Api\V1\RecoveryController;
+use App\Http\Controllers\Api\V1\RepresentativeAccountController;
 use App\Http\Controllers\Api\V1\RepresentativeController;
 use App\Http\Controllers\Api\V1\SaleController;
+use App\Http\Controllers\Api\V1\SettlementController;
 use App\Http\Controllers\Api\V1\StockItemController;
 use App\Http\Controllers\Api\V1\StockMovementController;
 use App\Http\Controllers\Api\V1\SupplierController;
@@ -137,3 +142,28 @@ Route::prefix('sync')->middleware('feature:offline_sync')->name('sync.')->group(
     Route::get('pull', [SyncController::class, 'pull'])->name('pull');
     Route::post('push', [SyncController::class, 'push'])->name('push');
 });
+
+Route::prefix('commission-rules')->middleware('feature:commission')->name('commission-rules.')->group(function () {
+    Route::get('/', [CommissionRuleController::class, 'index'])->name('index');
+    Route::post('/', [CommissionRuleController::class, 'store'])->name('store');
+    Route::get('{rule}', [CommissionRuleController::class, 'show'])->whereNumber('rule')->name('show');
+    Route::match(['put', 'patch'], '{rule}', [CommissionRuleController::class, 'update'])->whereNumber('rule')->name('update');
+});
+
+Route::prefix('expenses')->middleware('feature:expenses')->name('expenses.')->group(function () {
+    Route::get('/', [ExpenseController::class, 'index'])->name('index');
+    Route::post('/', [ExpenseController::class, 'store'])->name('store');
+    Route::get('{expense}', [ExpenseController::class, 'show'])->whereNumber('expense')->name('show');
+    Route::match(['put', 'patch'], '{expense}', [ExpenseController::class, 'update'])->whereNumber('expense')->name('update');
+});
+
+Route::get('representatives/{representative}/account', [RepresentativeAccountController::class, 'show'])
+    ->whereNumber('representative')->name('representatives.account');
+
+Route::prefix('settlements')->middleware('feature:settlements')->name('settlements.')->group(function () {
+    Route::get('/', [SettlementController::class, 'index'])->name('index');
+    Route::post('/', [SettlementController::class, 'store'])->name('store');
+    Route::get('{settlement}', [SettlementController::class, 'show'])->whereNumber('settlement')->name('show');
+});
+
+Route::get('reports/profit-loss', [ProfitLossController::class, 'show'])->middleware('feature:profit_reports')->name('reports.profit-loss');

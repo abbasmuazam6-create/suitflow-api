@@ -24,6 +24,7 @@ class RepresentativeResource extends JsonResource
             'address' => $this->address,
             'notes' => $this->notes,
             'opening_balance' => $this->opening_balance,
+            'commission_rule_id' => $this->commission_rule_id,
             'is_active' => $this->is_active,
             'villages' => $this->whenLoaded('villageLinks', fn () => $this->villageLinks
                 ->map(fn ($link) => ['id' => $link->village_id, 'name' => $link->village?->name])

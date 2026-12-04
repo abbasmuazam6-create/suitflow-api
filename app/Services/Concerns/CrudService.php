@@ -35,6 +35,11 @@ abstract class CrudService
         return 'name';
     }
 
+    protected function orderDirection(): string
+    {
+        return 'asc';
+    }
+
     /**
      * @param  Builder<TModel>  $query
      * @param  array<string, mixed>  $filters
@@ -75,7 +80,7 @@ abstract class CrudService
 
         $this->applyFilters($query, $filters);
 
-        return $query->orderBy($this->orderColumn())->orderBy('id')->paginate($perPage);
+        return $query->orderBy($this->orderColumn(), $this->orderDirection())->orderBy('id')->paginate($perPage);
     }
 
     /**

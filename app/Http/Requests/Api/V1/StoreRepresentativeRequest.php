@@ -47,6 +47,7 @@ class StoreRepresentativeRequest extends FormRequest
             'notes' => ['nullable', 'string', 'max:2000'],
             'opening_balance' => ['sometimes', 'integer', 'between:-9000000000000,9000000000000'],
             'user_id' => ['nullable', 'integer', $this->existsInBusinessUsers(), $this->uniqueInBusiness('representatives', 'user_id', $ignoreId)],
+            'commission_rule_id' => ['nullable', 'integer', $this->existsInBusiness('commission_rules')],
             'village_ids' => ['sometimes', 'array'],
             'village_ids.*' => ['integer', 'distinct', $this->existsInBusiness('villages')],
             'is_active' => ['sometimes', 'boolean'],
