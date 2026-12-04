@@ -2,7 +2,27 @@
 
 namespace App\Providers;
 
+use App\Models\CommissionRule;
+use App\Models\Customer;
+use App\Models\Distribution;
+use App\Models\Expense;
+use App\Models\Fabric;
+use App\Models\Product;
+use App\Models\ProductionBatch;
+use App\Models\ProductionStage;
+use App\Models\Purchase;
+use App\Models\Recovery;
+use App\Models\Representative;
+use App\Models\Sale;
+use App\Models\SaleReturn;
+use App\Models\Settlement;
+use App\Models\StockMovement;
+use App\Models\Supplier;
+use App\Models\SupplierPayment;
+use App\Models\SupplierReturn;
 use App\Models\User;
+use App\Models\Village;
+use App\Observers\AuditObserver;
 use App\Policies\RolePolicy;
 use App\Policies\UserPolicy;
 use App\Support\Tenancy\TenantContext;
@@ -48,6 +68,31 @@ class AppServiceProvider extends ServiceProvider
         // business, so there is no team to hold a role in. Returning null for
         // everyone else lets the normal permission and policy checks decide.
         Gate::before(fn (User $user): ?bool => $user->is_super_admin ? true : null);
+
+        // Audit trail for business records (only written when the business has it on).
+        foreach ([
+            Sale::class,
+            SaleReturn::class,
+            Recovery::class,
+            Settlement::class,
+            Expense::class,
+            Distribution::class,
+            Purchase::class,
+            SupplierPayment::class,
+            SupplierReturn::class,
+            ProductionBatch::class,
+            ProductionStage::class,
+            Customer::class,
+            Representative::class,
+            Product::class,
+            Supplier::class,
+            Fabric::class,
+            Village::class,
+            CommissionRule::class,
+            StockMovement::class,
+        ] as $model) {
+            $model::observe(AuditObserver::class);
+        }
 
         Gate::policy(Role::class, RolePolicy::class);
         Gate::policy(User::class, UserPolicy::class);

@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\CommissionRuleController;
 use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\CustomerLedgerController;
+use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DistributionController;
 use App\Http\Controllers\Api\V1\ExpenseController;
 use App\Http\Controllers\Api\V1\FabricController;
@@ -14,6 +16,7 @@ use App\Http\Controllers\Api\V1\ProductionStageController;
 use App\Http\Controllers\Api\V1\ProfitLossController;
 use App\Http\Controllers\Api\V1\PurchaseController;
 use App\Http\Controllers\Api\V1\RecoveryController;
+use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\RepresentativeAccountController;
 use App\Http\Controllers\Api\V1\RepresentativeController;
 use App\Http\Controllers\Api\V1\SaleController;
@@ -167,3 +170,14 @@ Route::prefix('settlements')->middleware('feature:settlements')->name('settlemen
 });
 
 Route::get('reports/profit-loss', [ProfitLossController::class, 'show'])->middleware('feature:profit_reports')->name('reports.profit-loss');
+
+Route::get('dashboard', [DashboardController::class, 'show'])->name('dashboard');
+
+Route::prefix('reports')->middleware('feature:reports')->name('reports.')->group(function () {
+    Route::get('sales', [ReportController::class, 'sales'])->name('sales');
+    Route::get('stock', [ReportController::class, 'stock'])->name('stock');
+    Route::get('receivables', [ReportController::class, 'receivables'])->name('receivables');
+    Route::get('representatives', [ReportController::class, 'representatives'])->name('representatives');
+});
+
+Route::get('audit-logs', [AuditLogController::class, 'index'])->middleware('feature:audit_log')->name('audit-logs.index');
