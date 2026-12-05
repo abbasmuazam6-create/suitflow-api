@@ -58,7 +58,11 @@ class DistributionService
         }
 
         return DB::transaction(function () use ($data, $user, $rep, $issue): Distribution {
-            $items = $this->stock->lockMany($data['stock_item_ids'] ?? [], $data['barcodes'] ?? []);
+            $items = $this->stock->lockSelection(
+                $data,
+                $issue ? StockItem::IN_WAREHOUSE : StockItem::WITH_REPRESENTATIVE,
+                $rep->getKey(),
+            );
 
             $distribution = Distribution::query()->create([
                 'representative_id' => $rep->getKey(),

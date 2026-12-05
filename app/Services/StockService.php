@@ -78,6 +78,50 @@ class StockService
     }
 
     /**
+     * The suits a request names: explicit ids and scanned barcodes, plus
+     * "N of this product" lines, which take the oldest suits in the given
+     * state (so a business that does not use barcodes never has to type one).
+     * Everything is locked for the update; if any suit is missing or there are
+     * not enough, the whole request is refused.
+     *
+     * @param  array<string, mixed>  $data  stock_item_ids, barcodes, lines[{product_id, quantity}]
+     * @return Collection<int, StockItem>
+     */
+    public function lockSelection(array $data, string $status, ?int $representativeId = null): Collection
+    {
+        $items = $this->lockMany($data['stock_item_ids'] ?? [], $data['barcodes'] ?? []);
+
+        foreach ($data['lines'] ?? [] as $line) {
+            $need = (int) $line['quantity'];
+            $picked = StockItem::query()
+                ->where('product_id', (int) $line['product_id'])
+                ->where('status', $status)
+                ->when($status === StockItem::WITH_REPRESENTATIVE, fn (Builder $q) => $q->where('representative_id', $representativeId))
+                ->whereNotIn('id', $items->pluck('id')->all())
+                ->orderBy('id')
+                ->limit($need)
+                ->lockForUpdate()
+                ->get();
+
+            if ($picked->count() < $need) {
+                $name = Product::query()->whereKey((int) $line['product_id'])->value('name') ?? '#'.$line['product_id'];
+
+                throw ValidationException::withMessages([
+                    'lines' => ["Only {$picked->count()} of {$name} available, but {$need} requested."],
+                ]);
+            }
+
+            $items = $items->concat($picked);
+        }
+
+        if ($items->isEmpty()) {
+            throw ValidationException::withMessages(['items' => ['Choose at least one suit.']]);
+        }
+
+        return $items->values();
+    }
+
+    /**
      * The suits named by ids or scanned barcodes, locked for the update. Every
      * one must exist in this business or the whole request is refused.
      *
@@ -89,6 +133,10 @@ class StockService
     {
         $ids = array_values(array_unique(array_map('intval', $ids)));
         $barcodes = array_values(array_unique(array_map('strval', $barcodes)));
+
+        if ($ids === [] && $barcodes === []) {
+            return new Collection;
+        }
 
         $items = StockItem::query()
             ->where(fn (Builder $q) => $q->whereIn('id', $ids)->orWhereIn('barcode', $barcodes))

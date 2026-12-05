@@ -190,6 +190,27 @@ class FieldModulesTest extends TestCase
         ])->assertUnprocessable()->assertJsonValidationErrors('items');
     }
 
+    public function test_issue_and_take_back_by_product_and_quantity(): void
+    {
+        $this->stock($this->a, 4);
+        $this->as($this->adminA);
+        $rep = $this->postJson('/api/v1/representatives', ['name' => 'Ali'])->json('data.id');
+        $product = $this->getJson('/api/v1/products')->json('data.0.id');
+
+        $this->postJson('/api/v1/distributions', [
+            'representative_id' => $rep, 'type' => 'issue', 'distributed_on' => '2026-12-03', 'lines' => [['product_id' => $product, 'quantity' => 3]],
+        ])->assertCreated()->assertJsonPath('data.items_count', 3);
+        $this->postJson('/api/v1/distributions', [
+            'representative_id' => $rep, 'type' => 'issue', 'distributed_on' => '2026-12-03', 'lines' => [['product_id' => $product, 'quantity' => 2]],
+        ])->assertUnprocessable()->assertJsonValidationErrors('lines');
+
+        $this->postJson('/api/v1/distributions', [
+            'representative_id' => $rep, 'type' => 'return', 'distributed_on' => '2026-12-04', 'lines' => [['product_id' => $product, 'quantity' => 2]],
+        ])->assertCreated()->assertJsonPath('data.items_count', 2);
+        $this->getJson('/api/v1/stock-items?status=with_representative')->assertJsonCount(1, 'data');
+        $this->getJson('/api/v1/stock-items?status=in_warehouse')->assertJsonCount(3, 'data');
+    }
+
     public function test_a_failed_issue_changes_nothing(): void
     {
         $items = $this->stock($this->a, 2);

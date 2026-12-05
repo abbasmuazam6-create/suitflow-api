@@ -122,7 +122,11 @@ class SaleService
             throw ValidationException::withMessages(['customer_id' => ['This customer is not yours.']]);
         }
 
-        $items = $this->stock->lockMany($data['stock_item_ids'] ?? [], $data['barcodes'] ?? []);
+        $items = $this->stock->lockSelection(
+            $data,
+            $repId === null ? StockItem::IN_WAREHOUSE : StockItem::WITH_REPRESENTATIVE,
+            $repId === null ? null : (int) $repId,
+        );
 
         foreach ($items as $item) {
             $available = $repId === null
@@ -220,10 +224,21 @@ class SaleService
 
             $gross = (int) $lines->sum('price');
             $credit = $sale->subtotal > 0 ? intdiv($gross * $sale->total, $sale->subtotal) : 0;
-            $refund = (int) ($data['refund_amount'] ?? 0);
 
-            if ($refund < 0 || $refund > $credit) {
+            // What the customer has paid beyond the new, smaller total must go
+            // back to them: the refund can never be less than that.
+            $earlier = SaleReturn::query()->where('sale_id', $sale->getKey());
+            $newTotal = $sale->total - (int) (clone $earlier)->sum('credit_amount') - $credit;
+            $netPaid = $sale->paid - (int) (clone $earlier)->sum('refund_amount');
+            $minimum = max(0, min($credit, $netPaid - $newTotal));
+            $refund = (int) ($data['refund_amount'] ?? $minimum);
+
+            if ($refund > $credit) {
                 throw ValidationException::withMessages(['refund_amount' => ['The refund cannot be more than the value returned.']]);
+            }
+
+            if ($refund < $minimum) {
+                throw ValidationException::withMessages(['refund_amount' => ["The customer has already paid for these suits, so the refund cannot be less than {$minimum}."]]);
             }
 
             $return = SaleReturn::query()->create([

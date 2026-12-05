@@ -36,6 +36,9 @@ class StoreSaleRequest extends FormRequest
             'stock_item_ids.*' => ['integer'],
             'barcodes' => ['sometimes', 'array', 'max:200'],
             'barcodes.*' => ['string', 'max:64'],
+            'lines' => ['sometimes', 'array', 'max:100'],
+            'lines.*.product_id' => ['required', 'integer', $this->existsInBusiness('products')],
+            'lines.*.quantity' => ['required', 'integer', 'min:1', 'max:1000'],
         ];
     }
 
@@ -43,7 +46,7 @@ class StoreSaleRequest extends FormRequest
     {
         return [
             function (Validator $validator): void {
-                if (empty($this->input('stock_item_ids')) && empty($this->input('barcodes'))) {
+                if (empty($this->input('stock_item_ids')) && empty($this->input('barcodes')) && empty($this->input('lines'))) {
                     $validator->errors()->add('items', 'Choose at least one suit.');
                 }
             },

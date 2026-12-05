@@ -174,6 +174,25 @@ class SalesTest extends TestCase
         $this->postJson("/api/v1/sales/{$sale['id']}/returns", ['returned_on' => '2026-12-06', 'sale_item_ids' => [$sale['items'][1]['id']]])->assertForbidden();
     }
 
+    public function test_refund_cannot_be_less_than_what_the_customer_overpaid(): void
+    {
+        [$one, $two] = $this->stock($this->a, 2);
+        $this->as($this->adminA);
+        $customer = $this->customer();
+        $sale = $this->postJson('/api/v1/sales', [
+            'customer_id' => $customer, 'sold_on' => '2026-12-04', 'payment_type' => 'credit', 'paid' => 12000,
+            'barcodes' => [$one->barcode, $two->barcode],
+        ])->assertCreated()->json('data');
+
+        // total 18000, paid 12000; returning one suit leaves 9000 due, so 3000 must come back
+        $first = $sale['items'][0]['id'];
+        $this->postJson("/api/v1/sales/{$sale['id']}/returns", ['returned_on' => '2026-12-06', 'sale_item_ids' => [$first], 'refund_amount' => 2999])
+            ->assertUnprocessable()->assertJsonValidationErrors('refund_amount');
+        $this->postJson("/api/v1/sales/{$sale['id']}/returns", ['returned_on' => '2026-12-06', 'sale_item_ids' => [$first]])
+            ->assertCreated()->assertJsonPath('data.refund_amount', 3000);
+        $this->getJson("/api/v1/customers/$customer")->assertJsonPath('data.balance', 6000);
+    }
+
     public function test_same_client_uuid_is_saved_once(): void
     {
         [$one] = $this->stock($this->a, 1);
@@ -187,6 +206,23 @@ class SalesTest extends TestCase
         $this->postJson('/api/v1/recoveries', ['client_uuid' => 'r-1', 'customer_id' => $customer, 'amount' => 10, 'received_on' => '2026-12-05'])->assertCreated();
         $this->postJson('/api/v1/recoveries', ['client_uuid' => 'r-1', 'customer_id' => $customer, 'amount' => 10, 'received_on' => '2026-12-05'])->assertOk();
         $this->getJson('/api/v1/recoveries')->assertJsonCount(1, 'data');
+    }
+
+    public function test_sell_by_product_and_quantity_without_barcodes(): void
+    {
+        $this->stock($this->a, 3);
+        $this->as($this->adminA);
+        $customer = $this->customer();
+        $product = $this->getJson('/api/v1/products')->json('data.0.id');
+
+        $this->postJson('/api/v1/sales', [
+            'customer_id' => $customer, 'sold_on' => '2026-12-04', 'payment_type' => 'cash', 'lines' => [['product_id' => $product, 'quantity' => 2]],
+        ])->assertCreated()->assertJsonPath('data.total', 18000)->assertJsonCount(2, 'data.items');
+
+        $this->postJson('/api/v1/sales', [
+            'customer_id' => $customer, 'sold_on' => '2026-12-04', 'payment_type' => 'cash', 'lines' => [['product_id' => $product, 'quantity' => 2]],
+        ])->assertUnprocessable()->assertJsonValidationErrors('lines');
+        $this->getJson('/api/v1/stock-items?status=in_warehouse')->assertJsonCount(1, 'data');
     }
 
     public function test_sales_are_tenant_isolated(): void
