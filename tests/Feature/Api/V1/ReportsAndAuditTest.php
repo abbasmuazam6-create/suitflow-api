@@ -80,12 +80,19 @@ class ReportsAndAuditTest extends TestCase
             ->assertJsonPath('data.sales.today.count', 2)->assertJsonPath('data.sales.today.total', 20000)
             ->assertJsonPath('data.stock.sold', 2)->assertJsonPath('data.stock.in_warehouse', 1)
             ->assertJsonPath('data.receivable.total', 6000)->assertJsonPath('data.receivable.customers_owing', 1)
-            ->assertJsonPath('data.expenses.month', 0);
+            ->assertJsonPath('data.expenses.month', 0)
+            ->assertJsonCount(7, 'data.sales.week')->assertJsonPath('data.sales.week.6.total', 20000)
+            ->assertJsonPath('data.sales.payment_split.cash', 10000)->assertJsonPath('data.sales.payment_split.credit', 10000)
+            ->assertJsonPath('data.sales.top_products.0.suits', 2)->assertJsonCount(2, 'data.sales.recent')
+            ->assertJsonPath('data.receivable.top.0.balance', 6000)->assertJsonPath('data.representatives.active', 1)
+            ->assertJsonPath('data.stock_value.in_warehouse', 10000)->assertJsonPath('data.customers.total', 1);
 
         $this->as($t['login']);
         $data = $this->getJson('/api/v1/dashboard')->assertOk()->assertJsonPath('data.sales.month.count', 2)->json('data');
         $this->assertArrayNotHasKey('receivable', $data);
         $this->assertArrayNotHasKey('expenses', $data);
+        $this->assertArrayNotHasKey('representatives', $data);
+        $this->assertArrayNotHasKey('stock_value', $data);
         $this->assertArrayNotHasKey('in_warehouse', $data['stock']);
 
         $this->as($this->adminB);
