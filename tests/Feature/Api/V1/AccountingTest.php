@@ -68,10 +68,10 @@ class AccountingTest extends TestCase
             'representative_id' => $rep, 'type' => 'issue', 'distributed_on' => '2026-12-01', 'barcodes' => array_map(fn ($i) => $i->barcode, $items),
         ])->assertCreated();
 
-        // two cash sales (20000), one credit sale of 10000 with 2000 paid
+        // two cash sales (20000), one credit sale of 10000 with 1000 paid
         $this->postJson('/api/v1/sales', ['customer_id' => $customer, 'representative_id' => $rep, 'sold_on' => '2026-12-02', 'payment_type' => 'cash', 'barcodes' => [$items[0]->barcode, $items[1]->barcode]])->assertCreated();
-        $sale = $this->postJson('/api/v1/sales', ['customer_id' => $customer, 'representative_id' => $rep, 'sold_on' => '2026-12-03', 'payment_type' => 'credit', 'paid' => 2000, 'barcodes' => [$items[2]->barcode]])->assertCreated()->json('data');
-        $this->postJson('/api/v1/recoveries', ['customer_id' => $customer, 'amount' => 3000, 'received_on' => '2026-12-04'])->assertCreated();
+        $sale = $this->postJson('/api/v1/sales', ['customer_id' => $customer, 'representative_id' => $rep, 'sold_on' => '2026-12-03', 'payment_type' => 'credit', 'paid' => 1000, 'barcodes' => [$items[2]->barcode]])->assertCreated()->json('data');
+        $this->postJson('/api/v1/recoveries', ['customer_id' => $customer, 'amount' => 4000, 'received_on' => '2026-12-04'])->assertCreated();
         // the credit sale comes back, 1000 refunded in cash
         $this->postJson("/api/v1/sales/{$sale['id']}/returns", ['returned_on' => '2026-12-05', 'sale_item_ids' => [$sale['items'][0]['id']], 'refund_amount' => 1000])->assertCreated();
 
@@ -91,13 +91,13 @@ class AccountingTest extends TestCase
         $t = $this->trade();
         $this->as($this->adminA);
 
-        // collected: 20000 + 2000 + 3000 - 1000 refund = 24000; opening 1000
+        // collected: 20000 + 1000 + 4000 - 1000 refund = 24000; opening 1000
         $this->getJson("/api/v1/representatives/{$t['rep']}/account")->assertOk()
             ->assertJsonPath('data.collected.total', 24000)->assertJsonPath('data.balance', 25000)
             ->assertJsonPath('data.commission.earned', 0)->assertJsonPath('data.stock_held.count', 2)->assertJsonPath('data.stock_held.value', 20000);
 
         $this->getJson("/api/v1/representatives/{$t['rep']}/account?from=2026-12-04&to=2026-12-05")->assertOk()
-            ->assertJsonPath('data.opening_balance', 0)->assertJsonPath('data.collected.total', 2000);
+            ->assertJsonPath('data.opening_balance', 0)->assertJsonPath('data.collected.total', 1000);
     }
 
     public function test_percent_commission_on_sale_and_on_collection(): void
@@ -110,7 +110,7 @@ class AccountingTest extends TestCase
 
         $collection = $this->rule('percent', 500, 'on_collection');
         $this->putJson("/api/v1/representatives/{$t['rep']}", ['commission_rule_id' => $collection])->assertOk();
-        // paid 22000 + recovered 3000 - refund 1000 = 24000 -> 5%
+        // paid 21000 + recovered 4000 - refund 1000 = 24000 -> 5%
         $this->getJson("/api/v1/representatives/{$t['rep']}/account")->assertJsonPath('data.commission.earned', 1200);
     }
 

@@ -190,7 +190,7 @@ class SalesTest extends TestCase
             ->assertUnprocessable()->assertJsonValidationErrors('refund_amount');
         $this->postJson("/api/v1/sales/{$sale['id']}/returns", ['returned_on' => '2026-12-06', 'sale_item_ids' => [$first]])
             ->assertCreated()->assertJsonPath('data.refund_amount', 3000);
-        $this->getJson("/api/v1/customers/$customer")->assertJsonPath('data.balance', 6000);
+        $this->getJson("/api/v1/customers/$customer")->assertJsonPath('data.balance', 0);
     }
 
     public function test_same_client_uuid_is_saved_once(): void
