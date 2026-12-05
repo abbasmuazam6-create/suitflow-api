@@ -72,7 +72,10 @@ class StockItemController extends Controller
     {
         $this->allow($request, Permissions::INVENTORY_VIEW);
 
-        $ids = array_map('intval', array_filter((array) $request->query('ids'), 'is_numeric'));
+        // `ids[]=1&ids[]=2` or `ids=1,2,3`; at most 500 suits per sheet.
+        $raw = $request->query('ids');
+        $list = is_array($raw) ? $raw : explode(',', (string) $raw);
+        $ids = array_slice(array_values(array_unique(array_map('intval', array_filter($list, 'is_numeric')))), 0, 500);
 
         return response()->json(['data' => $this->stock->labels($ids)]);
     }

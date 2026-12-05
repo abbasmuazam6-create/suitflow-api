@@ -448,6 +448,10 @@ class PurchasingInventoryTest extends TestCase
             ->assertJsonPath('data.0.barcode', $item->barcode)
             ->assertJsonPath('data.0.selling_price', 7500)
             ->assertJsonPath('data.0.color', 'Navy');
+
+        // a comma separated list works too, as sent by the app
+        $this->getJson("/api/v1/stock-items/labels?ids={$item->id},999999")->assertOk()
+            ->assertJsonCount(1, 'data')->assertJsonPath('data.0.barcode', $item->barcode);
     }
 
     public function test_every_purchase_is_recorded_in_the_movement_log(): void
