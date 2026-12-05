@@ -27,3 +27,12 @@
 - [ ] Notifications, hardening, deployment
 - [x] Flutter screens for every module (generic list, form, detail, reports)
 - [ ] Flutter offline database and sync queue (optional, later)
+- [x] First testing round: suits chosen by product and quantity (or barcodes
+      when the business uses them), refund cannot be below what was paid,
+      richer dashboard data
+- [x] App: refresh button and pull to refresh on every page, quick-add (+)
+      next to linked fields, ledger screen with PDF statement, bulk barcode
+      label printing (PDF), detailed dashboard home
+- [ ] Second testing round fixes (owner's list)
+- [ ] Notifications (events to confirm: stock issued to a representative,
+      payment or settlement recorded)

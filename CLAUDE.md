@@ -139,6 +139,18 @@ roadmap tick-boxes.
 - `AuditObserver` (registered in `AppServiceProvider`) writes audit rows; add a
   new business model to its list.
 
+## Stock selection, returns and dashboard (done)
+
+- Sales and distributions pick suits with `StockService::lockSelection`: `ids`,
+  `barcodes` or `lines[{product_id, quantity}]` (oldest stock first). Barcodes
+  are optional; `GET stock-items/labels?ids=1,2,3` needs `barcode_labels`.
+- A return refund cannot be below what the customer already paid for those
+  suits; the default refund is that minimum (`SaleService::recordReturn`).
+- `GET /dashboard` returns only the blocks the user may see (sales today, month,
+  7-day trend, payment split, top products, recent, stock and values,
+  receivables and top debtors, recoveries, expenses, purchases, representatives,
+  production, customers). Keep it permission-scoped.
+
 ## Tests and style
 
 - A feature test for every endpoint, and a tenancy test for every tenant model
