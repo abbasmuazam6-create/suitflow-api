@@ -97,7 +97,7 @@ class AccountingTest extends TestCase
             ->assertJsonPath('data.commission.earned', 0)->assertJsonPath('data.stock_held.count', 2)->assertJsonPath('data.stock_held.value', 20000);
 
         $this->getJson("/api/v1/representatives/{$t['rep']}/account?from=2026-12-04&to=2026-12-05")->assertOk()
-            ->assertJsonPath('data.opening_balance', 0)->assertJsonPath('data.collected.total', 1000);
+            ->assertJsonPath('data.opening_balance', 0)->assertJsonPath('data.collected.total', 3000);
     }
 
     public function test_percent_commission_on_sale_and_on_collection(): void
