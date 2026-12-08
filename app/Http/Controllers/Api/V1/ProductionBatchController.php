@@ -10,6 +10,8 @@ use App\Http\Requests\Api\V1\ListBatchesRequest;
 use App\Http\Requests\Api\V1\StoreBatchRequest;
 use App\Http\Requests\Api\V1\StoreStageEntryRequest;
 use App\Http\Resources\Api\V1\ProductionBatchResource;
+use App\Http\Requests\Api\V1\UpdateBatchRequest;
+use App\Services\ReversalService;
 use App\Services\ProductionService;
 use App\Support\Access\Permissions;
 use Illuminate\Http\JsonResponse;
@@ -20,7 +22,10 @@ class ProductionBatchController extends Controller
 {
     use ChecksPermissions;
 
-    public function __construct(private readonly ProductionService $production) {}
+    public function __construct(
+        private readonly ProductionService $production,
+        private readonly ReversalService $reversals,
+    ) {}
 
     public function index(ListBatchesRequest $request): AnonymousResourceCollection
     {
@@ -77,5 +82,26 @@ class ProductionBatchController extends Controller
         $this->allow($request, Permissions::PRODUCTION_MANAGE);
 
         return new ProductionBatchResource($this->production->cancel($this->production->find($batch), $request->user()));
+    }
+
+    public function impact(Request $request, int $batch): JsonResponse
+    {
+        $this->allow($request, Permissions::PRODUCTION_MANAGE);
+
+        return response()->json(['data' => $this->reversals->batchImpact($batch)]);
+    }
+
+    public function update(UpdateBatchRequest $request, int $batch): ProductionBatchResource
+    {
+        $this->reversals->updateBatch($batch, $request->validated());
+
+        return new ProductionBatchResource($this->production->find($batch));
+    }
+
+    public function destroy(Request $request, int $batch): JsonResponse
+    {
+        $this->allow($request, Permissions::PRODUCTION_MANAGE);
+
+        return response()->json($this->reversals->deleteBatch($batch, $request->user()));
     }
 }

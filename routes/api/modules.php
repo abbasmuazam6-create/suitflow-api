@@ -69,6 +69,9 @@ Route::get('suppliers/{supplier}/ledger', SupplierLedgerController::class)->wher
 Route::get('purchases', [PurchaseController::class, 'index'])->name('purchases.index');
 Route::post('purchases', [PurchaseController::class, 'store'])->name('purchases.store');
 Route::get('purchases/{purchase}', [PurchaseController::class, 'show'])->whereNumber('purchase')->name('purchases.show');
+Route::get('purchases/{purchase}/impact', [PurchaseController::class, 'impact'])->whereNumber('purchase')->name('purchases.impact');
+Route::match(['put', 'patch'], 'purchases/{purchase}', [PurchaseController::class, 'update'])->whereNumber('purchase')->name('purchases.update');
+Route::delete('purchases/{purchase}', [PurchaseController::class, 'destroy'])->whereNumber('purchase')->name('purchases.destroy');
 Route::post('supplier-payments', [SupplierPaymentController::class, 'store'])->name('supplier-payments.store');
 Route::post('supplier-returns', [SupplierReturnController::class, 'store'])->name('supplier-returns.store');
 
@@ -95,6 +98,9 @@ Route::prefix('production/batches')->middleware('feature:manufacturing')->name('
     Route::get('/', [ProductionBatchController::class, 'index'])->name('index');
     Route::post('/', [ProductionBatchController::class, 'store'])->name('store');
     Route::get('{batch}', [ProductionBatchController::class, 'show'])->whereNumber('batch')->name('show');
+    Route::get('{batch}/impact', [ProductionBatchController::class, 'impact'])->whereNumber('batch')->name('impact');
+    Route::match(['put', 'patch'], '{batch}', [ProductionBatchController::class, 'update'])->whereNumber('batch')->name('update');
+    Route::delete('{batch}', [ProductionBatchController::class, 'destroy'])->whereNumber('batch')->name('destroy');
     Route::post('{batch}/fabric', [ProductionBatchController::class, 'issueFabric'])->whereNumber('batch')->name('fabric');
     Route::post('{batch}/stages', [ProductionBatchController::class, 'addStage'])->whereNumber('batch')->name('stages');
     Route::post('{batch}/complete', [ProductionBatchController::class, 'complete'])->whereNumber('batch')->name('complete');
@@ -131,6 +137,9 @@ Route::prefix('distributions')->name('distributions.')->group(function () {
     Route::get('/', [DistributionController::class, 'index'])->name('index');
     Route::post('/', [DistributionController::class, 'store'])->name('store');
     Route::get('{distribution}', [DistributionController::class, 'show'])->whereNumber('distribution')->name('show');
+    Route::get('{distribution}/impact', [DistributionController::class, 'impact'])->whereNumber('distribution')->name('impact');
+    Route::match(['put', 'patch'], '{distribution}', [DistributionController::class, 'update'])->whereNumber('distribution')->name('update');
+    Route::delete('{distribution}', [DistributionController::class, 'destroy'])->whereNumber('distribution')->name('destroy');
 });
 
 Route::get('customers/{customer}/ledger', [CustomerLedgerController::class, 'show'])->whereNumber('customer')->name('customers.ledger');
@@ -139,6 +148,9 @@ Route::prefix('sales')->name('sales.')->group(function () {
     Route::get('/', [SaleController::class, 'index'])->name('index');
     Route::post('/', [SaleController::class, 'store'])->name('store');
     Route::get('{sale}', [SaleController::class, 'show'])->whereNumber('sale')->name('show');
+    Route::get('{sale}/impact', [SaleController::class, 'impact'])->whereNumber('sale')->name('impact');
+    Route::match(['put', 'patch'], '{sale}', [SaleController::class, 'update'])->whereNumber('sale')->name('update');
+    Route::delete('{sale}', [SaleController::class, 'destroy'])->whereNumber('sale')->name('destroy');
     Route::post('{sale}/returns', [SaleController::class, 'storeReturn'])->whereNumber('sale')->middleware('feature:sale_returns')->name('returns.store');
 });
 

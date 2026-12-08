@@ -9,6 +9,8 @@ use App\Http\Requests\Api\V1\StoreSaleRequest;
 use App\Http\Requests\Api\V1\StoreSaleReturnRequest;
 use App\Http\Resources\Api\V1\SaleResource;
 use App\Http\Resources\Api\V1\SaleReturnResource;
+use App\Http\Requests\Api\V1\UpdateSaleRequest;
+use App\Services\ReversalService;
 use App\Services\AccessScope;
 use App\Services\SaleService;
 use App\Support\Access\Permissions;
@@ -23,6 +25,7 @@ class SaleController extends Controller
     public function __construct(
         private readonly SaleService $service,
         private readonly AccessScope $scope,
+        private readonly ReversalService $reversals,
     ) {}
 
     private function own(Request $request): ?int
@@ -61,5 +64,28 @@ class SaleController extends Controller
         [$return, $created] = $this->service->recordReturn($sale, $request->validated(), $request->user(), $this->own($request));
 
         return (new SaleReturnResource($return))->response()->setStatusCode($created ? 201 : 200);
+    }
+
+    public function impact(Request $request, int $sale): JsonResponse
+    {
+        $this->allow($request, Permissions::SALES_RETURN);
+
+        return response()->json(['data' => $this->reversals->saleImpact($sale, $this->own($request))]);
+    }
+
+    public function update(UpdateSaleRequest $request, int $sale): JsonResponse
+    {
+        [$model, $effects] = $this->reversals->updateSale($sale, $request->validated(), $this->own($request));
+
+        return (new SaleResource($this->service->find($model->getKey(), $this->own($request))))
+            ->additional(['effects' => $effects])
+            ->response();
+    }
+
+    public function destroy(Request $request, int $sale): JsonResponse
+    {
+        $this->allow($request, Permissions::SALES_RETURN);
+
+        return response()->json($this->reversals->deleteSale($sale, $this->own($request), $request->user()));
     }
 }

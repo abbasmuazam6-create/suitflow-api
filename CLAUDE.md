@@ -155,13 +155,32 @@ roadmap tick-boxes.
   is a 422 on `id` (`CrudService::dependents()`); disable it instead. Recoveries
   and settlements can also be edited (amount, date, note; not the customer or
   representative). Sales, purchases, distributions and batches move stock, so
-  they have no edit or delete yet.
+  they go through `App\Services\ReversalService` (see below).
 - A return refund cannot be below what the customer already paid for those
   suits; the default refund is that minimum (`SaleService::recordReturn`).
 - `GET /dashboard` returns only the blocks the user may see (sales today, month,
   7-day trend, payment split, top products, recent, stock and values,
   receivables and top debtors, recoveries, expenses, purchases, representatives,
   production, customers). Keep it permission-scoped.
+
+## Undoing and editing stock-moving records (done)
+
+- `GET {sales|purchases|distributions|production/batches}/{id}/impact` returns
+  `{data: {can_delete, blockers[], effects[]}}` without changing anything.
+  `DELETE` on the same path reverses the record and returns `{effects[]}`;
+  it is a 422 on `id` (the blockers) when later work depends on it (a suit from
+  a purchase or batch already issued or sold, fabric already used, an issued
+  suit already sold, a distribution return whose suits left again).
+- Deleting a sale puts unreturned suits back with the warehouse or
+  representative and removes its returns; a purchase or batch removes its suits
+  and moves fabric stock (batch gives fabric back, purchase takes it out) and
+  removes the supplier payments linked to the purchase.
+- `PUT` edits only what moves nothing: sale (date, note, customer, and `paid`
+  on credit sales; response carries `effects`), purchase (reference, date,
+  notes), distribution (date, note), batch (start date, notes). To change
+  suits or quantities, delete and record again.
+- Permissions: sales `sales.return`, purchases `purchases.create`,
+  distributions `distribution.issue`, batches `production.manage`.
 
 ## Safeguards
 

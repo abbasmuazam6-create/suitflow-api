@@ -7,6 +7,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\ListPurchasesRequest;
 use App\Http\Requests\Api\V1\StorePurchaseRequest;
 use App\Http\Resources\Api\V1\PurchaseResource;
+use App\Http\Requests\Api\V1\UpdatePurchaseRequest;
+use App\Services\ReversalService;
 use App\Services\PurchaseService;
 use App\Support\Access\Permissions;
 use Illuminate\Http\JsonResponse;
@@ -17,7 +19,10 @@ class PurchaseController extends Controller
 {
     use ChecksPermissions;
 
-    public function __construct(private readonly PurchaseService $purchases) {}
+    public function __construct(
+        private readonly PurchaseService $purchases,
+        private readonly ReversalService $reversals,
+    ) {}
 
     public function index(ListPurchasesRequest $request): AnonymousResourceCollection
     {
@@ -39,5 +44,26 @@ class PurchaseController extends Controller
         $this->allow($request, Permissions::PURCHASES_VIEW);
 
         return new PurchaseResource($this->purchases->find($purchase));
+    }
+
+    public function impact(Request $request, int $purchase): JsonResponse
+    {
+        $this->allow($request, Permissions::PURCHASES_CREATE);
+
+        return response()->json(['data' => $this->reversals->purchaseImpact($purchase)]);
+    }
+
+    public function update(UpdatePurchaseRequest $request, int $purchase): PurchaseResource
+    {
+        $this->reversals->updatePurchase($purchase, $request->validated());
+
+        return new PurchaseResource($this->purchases->find($purchase));
+    }
+
+    public function destroy(Request $request, int $purchase): JsonResponse
+    {
+        $this->allow($request, Permissions::PURCHASES_CREATE);
+
+        return response()->json($this->reversals->deletePurchase($purchase, $request->user()));
     }
 }
