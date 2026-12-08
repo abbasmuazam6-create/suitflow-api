@@ -13,6 +13,7 @@ use App\Support\Access\Permissions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 class FabricController extends Controller
 {
@@ -45,5 +46,13 @@ class FabricController extends Controller
     public function update(UpdateFabricRequest $request, int $fabric): FabricResource
     {
         return new FabricResource($this->service->update($this->service->find($fabric), $request->validated()));
+    }
+
+    public function destroy(Request $request, int $fabric): Response
+    {
+        $this->allow($request, Permissions::INVENTORY_MANAGE);
+        $this->service->delete($this->service->find($fabric));
+
+        return response()->noContent();
     }
 }

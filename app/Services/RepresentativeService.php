@@ -8,6 +8,7 @@ use App\Support\LikePattern;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class RepresentativeService
 {
@@ -100,5 +101,30 @@ class RepresentativeService
         foreach (array_diff($wanted, $existing) as $villageId) {
             RepresentativeVillage::query()->create(['representative_id' => $rep->getKey(), 'village_id' => $villageId]);
         }
+    }
+
+    public function delete(Representative $rep): void
+    {
+        $uses = [
+            'customers' => 'representative_id',
+            'sales' => 'representative_id',
+            'sale_returns' => 'representative_id',
+            'recoveries' => 'representative_id',
+            'distributions' => 'representative_id',
+            'settlements' => 'representative_id',
+            'expenses' => 'representative_id',
+            'stock_items' => 'representative_id',
+        ];
+
+        foreach ($uses as $table => $column) {
+            if (DB::table($table)->where($column, $rep->getKey())->exists()) {
+                throw ValidationException::withMessages(['id' => ['This representative already has customers, stock or accounts, so they cannot be deleted. Disable them instead.']]);
+            }
+        }
+
+        DB::transaction(function () use ($rep): void {
+            RepresentativeVillage::query()->where('representative_id', $rep->getKey())->delete();
+            $rep->delete();
+        });
     }
 }

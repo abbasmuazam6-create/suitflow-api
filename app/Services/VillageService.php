@@ -19,4 +19,14 @@ class VillageService extends CrudService
     {
         return ['name'];
     }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function dependents(): array
+    {
+        return [
+            'customers' => 'village_id',
+        ];
+    }
 }

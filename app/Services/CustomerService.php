@@ -81,4 +81,16 @@ class CustomerService extends CrudService
 
         return $customer;
     }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function dependents(): array
+    {
+        return [
+            'sales' => 'customer_id',
+            'recoveries' => 'customer_id',
+            'sale_returns' => 'customer_id',
+        ];
+    }
 }

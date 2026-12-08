@@ -6,6 +6,7 @@ use App\Http\Controllers\Concerns\ChecksPermissions;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\ListSettlementsRequest;
 use App\Http\Requests\Api\V1\StoreSettlementRequest;
+use App\Http\Requests\Api\V1\UpdateSettlementRequest;
 use App\Http\Resources\Api\V1\SettlementResource;
 use App\Services\AccessScope;
 use App\Services\SettlementService;
@@ -13,6 +14,7 @@ use App\Support\Access\Permissions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 class SettlementController extends Controller
 {
@@ -49,5 +51,18 @@ class SettlementController extends Controller
         $this->allow($request, Permissions::ACCOUNTS_VIEW, Permissions::ACCOUNTS_VIEW_OWN);
 
         return new SettlementResource($this->service->find($settlement, $this->own($request)));
+    }
+
+    public function update(UpdateSettlementRequest $request, int $settlement): SettlementResource
+    {
+        return new SettlementResource($this->service->update($settlement, $request->validated()));
+    }
+
+    public function destroy(Request $request, int $settlement): Response
+    {
+        $this->allow($request, Permissions::ACCOUNTS_MANAGE);
+        $this->service->delete($settlement);
+
+        return response()->noContent();
     }
 }

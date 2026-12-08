@@ -13,6 +13,7 @@ use App\Support\Access\Permissions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 class CommissionRuleController extends Controller
 {
@@ -45,5 +46,13 @@ class CommissionRuleController extends Controller
     public function update(UpdateCommissionRuleRequest $request, int $rule): CommissionRuleResource
     {
         return new CommissionRuleResource($this->service->update($this->service->find($rule), $request->validated()));
+    }
+
+    public function destroy(Request $request, int $rule): Response
+    {
+        $this->allow($request, Permissions::COMMISSION_MANAGE);
+        $this->service->delete($this->service->find($rule));
+
+        return response()->noContent();
     }
 }

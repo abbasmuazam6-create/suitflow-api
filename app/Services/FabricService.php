@@ -19,4 +19,17 @@ class FabricService extends CrudService
     {
         return ['name'];
     }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function dependents(): array
+    {
+        return [
+            'purchase_items' => 'fabric_id',
+            'batch_fabric_issues' => 'fabric_id',
+            'stock_movements' => 'fabric_id',
+            'supplier_return_items' => 'fabric_id',
+        ];
+    }
 }

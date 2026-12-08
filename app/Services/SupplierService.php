@@ -19,4 +19,16 @@ class SupplierService extends CrudService
     {
         return ['name', 'phone'];
     }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function dependents(): array
+    {
+        return [
+            'purchases' => 'supplier_id',
+            'supplier_payments' => 'supplier_id',
+            'supplier_returns' => 'supplier_id',
+        ];
+    }
 }

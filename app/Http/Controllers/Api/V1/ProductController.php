@@ -13,6 +13,7 @@ use App\Support\Access\Permissions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 class ProductController extends Controller
 {
@@ -45,5 +46,13 @@ class ProductController extends Controller
     public function update(UpdateProductRequest $request, int $product): ProductResource
     {
         return new ProductResource($this->service->update($this->service->find($product), $request->validated()));
+    }
+
+    public function destroy(Request $request, int $product): Response
+    {
+        $this->allow($request, Permissions::INVENTORY_MANAGE);
+        $this->service->delete($this->service->find($product));
+
+        return response()->noContent();
     }
 }

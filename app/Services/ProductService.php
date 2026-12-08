@@ -19,4 +19,16 @@ class ProductService extends CrudService
     {
         return ['name', 'code', 'category'];
     }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function dependents(): array
+    {
+        return [
+            'stock_items' => 'product_id',
+            'purchase_items' => 'product_id',
+            'production_batches' => 'product_id',
+        ];
+    }
 }

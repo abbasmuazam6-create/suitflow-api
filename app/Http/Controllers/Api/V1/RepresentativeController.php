@@ -13,6 +13,7 @@ use App\Support\Access\Permissions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 class RepresentativeController extends Controller
 {
@@ -56,5 +57,13 @@ class RepresentativeController extends Controller
     public function update(UpdateRepresentativeRequest $request, int $representative): RepresentativeResource
     {
         return new RepresentativeResource($this->service->update($this->service->find($representative), $request->validated()));
+    }
+
+    public function destroy(Request $request, int $representative): Response
+    {
+        $this->allow($request, Permissions::REPRESENTATIVES_MANAGE);
+        $this->service->delete($this->service->find($representative));
+
+        return response()->noContent();
     }
 }

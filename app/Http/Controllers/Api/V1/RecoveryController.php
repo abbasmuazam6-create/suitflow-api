@@ -6,6 +6,7 @@ use App\Http\Controllers\Concerns\ChecksPermissions;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\ListRecoveriesRequest;
 use App\Http\Requests\Api\V1\StoreRecoveryRequest;
+use App\Http\Requests\Api\V1\UpdateRecoveryRequest;
 use App\Http\Resources\Api\V1\RecoveryResource;
 use App\Services\AccessScope;
 use App\Services\RecoveryService;
@@ -13,6 +14,7 @@ use App\Support\Access\Permissions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 class RecoveryController extends Controller
 {
@@ -49,5 +51,18 @@ class RecoveryController extends Controller
         $this->allow($request, Permissions::RECOVERIES_VIEW_ALL, Permissions::RECOVERIES_VIEW_OWN);
 
         return new RecoveryResource($this->service->find($recovery, $this->own($request)));
+    }
+
+    public function update(UpdateRecoveryRequest $request, int $recovery): RecoveryResource
+    {
+        return new RecoveryResource($this->service->update($recovery, $request->validated(), $this->own($request)));
+    }
+
+    public function destroy(Request $request, int $recovery): Response
+    {
+        $this->allow($request, Permissions::ACCOUNTS_MANAGE);
+        $this->service->delete($recovery, $this->own($request));
+
+        return response()->noContent();
     }
 }

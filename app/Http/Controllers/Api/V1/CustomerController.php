@@ -14,6 +14,7 @@ use App\Support\Access\Permissions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 class CustomerController extends Controller
 {
@@ -65,5 +66,13 @@ class CustomerController extends Controller
         }
 
         return new CustomerResource($this->service->update($this->service->findFor($customer, $own), $data));
+    }
+
+    public function destroy(Request $request, int $customer): Response
+    {
+        $this->allow($request, Permissions::CUSTOMERS_MANAGE);
+        $this->service->delete($this->service->findFor($customer, $this->own($request)));
+
+        return response()->noContent();
     }
 }

@@ -13,6 +13,7 @@ use App\Support\Access\Permissions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 class VillageController extends Controller
 {
@@ -45,5 +46,13 @@ class VillageController extends Controller
     public function update(UpdateVillageRequest $request, int $village): VillageResource
     {
         return new VillageResource($this->service->update($this->service->find($village), $request->validated()));
+    }
+
+    public function destroy(Request $request, int $village): Response
+    {
+        $this->allow($request, Permissions::VILLAGES_MANAGE);
+        $this->service->delete($this->service->find($village));
+
+        return response()->noContent();
     }
 }

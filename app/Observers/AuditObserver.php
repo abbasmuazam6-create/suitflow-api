@@ -43,6 +43,11 @@ class AuditObserver
         }
     }
 
+    public function deleted(Model $model): void
+    {
+        $this->write($model, 'deleted', array_diff_key($model->getAttributes(), array_flip(self::SKIP)));
+    }
+
     /**
      * @param  array<string, mixed>  $meta
      */

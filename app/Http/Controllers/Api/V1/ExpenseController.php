@@ -13,6 +13,7 @@ use App\Support\Access\Permissions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 class ExpenseController extends Controller
 {
@@ -45,5 +46,13 @@ class ExpenseController extends Controller
     public function update(UpdateExpenseRequest $request, int $expense): ExpenseResource
     {
         return new ExpenseResource($this->service->update($this->service->find($expense), $request->validated()));
+    }
+
+    public function destroy(Request $request, int $expense): Response
+    {
+        $this->allow($request, Permissions::EXPENSES_MANAGE);
+        $this->service->delete($this->service->find($expense));
+
+        return response()->noContent();
     }
 }

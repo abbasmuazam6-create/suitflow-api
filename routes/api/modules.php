@@ -45,6 +45,7 @@ Route::prefix('suppliers')->name('suppliers.')->group(function () {
     Route::post('/', [SupplierController::class, 'store'])->name('store');
     Route::get('{supplier}', [SupplierController::class, 'show'])->whereNumber('supplier')->name('show');
     Route::match(['put', 'patch'], '{supplier}', [SupplierController::class, 'update'])->whereNumber('supplier')->name('update');
+    Route::delete('{supplier}', [SupplierController::class, 'destroy'])->whereNumber('supplier')->name('destroy');
 });
 
 Route::prefix('fabrics')->middleware('feature:manufacturing')->name('fabrics.')->group(function () {
@@ -52,6 +53,7 @@ Route::prefix('fabrics')->middleware('feature:manufacturing')->name('fabrics.')-
     Route::post('/', [FabricController::class, 'store'])->name('store');
     Route::get('{fabric}', [FabricController::class, 'show'])->whereNumber('fabric')->name('show');
     Route::match(['put', 'patch'], '{fabric}', [FabricController::class, 'update'])->whereNumber('fabric')->name('update');
+    Route::delete('{fabric}', [FabricController::class, 'destroy'])->whereNumber('fabric')->name('destroy');
 });
 
 Route::prefix('products')->name('products.')->group(function () {
@@ -59,6 +61,7 @@ Route::prefix('products')->name('products.')->group(function () {
     Route::post('/', [ProductController::class, 'store'])->name('store');
     Route::get('{product}', [ProductController::class, 'show'])->whereNumber('product')->name('show');
     Route::match(['put', 'patch'], '{product}', [ProductController::class, 'update'])->whereNumber('product')->name('update');
+    Route::delete('{product}', [ProductController::class, 'destroy'])->whereNumber('product')->name('destroy');
 });
 
 Route::get('suppliers/{supplier}/ledger', SupplierLedgerController::class)->whereNumber('supplier')->name('suppliers.ledger');
@@ -85,6 +88,7 @@ Route::prefix('production/stages')->middleware('feature:manufacturing')->name('p
     Route::post('/', [ProductionStageController::class, 'store'])->name('store');
     Route::get('{stage}', [ProductionStageController::class, 'show'])->whereNumber('stage')->name('show');
     Route::match(['put', 'patch'], '{stage}', [ProductionStageController::class, 'update'])->whereNumber('stage')->name('update');
+    Route::delete('{stage}', [ProductionStageController::class, 'destroy'])->whereNumber('stage')->name('destroy');
 });
 
 Route::prefix('production/batches')->middleware('feature:manufacturing')->name('production.batches.')->group(function () {
@@ -102,6 +106,7 @@ Route::prefix('villages')->name('villages.')->group(function () {
     Route::post('/', [VillageController::class, 'store'])->name('store');
     Route::get('{village}', [VillageController::class, 'show'])->whereNumber('village')->name('show');
     Route::match(['put', 'patch'], '{village}', [VillageController::class, 'update'])->whereNumber('village')->name('update');
+    Route::delete('{village}', [VillageController::class, 'destroy'])->whereNumber('village')->name('destroy');
 });
 
 Route::get('representatives/me', [RepresentativeController::class, 'me'])->name('representatives.me');
@@ -111,6 +116,7 @@ Route::prefix('representatives')->name('representatives.')->group(function () {
     Route::post('/', [RepresentativeController::class, 'store'])->name('store');
     Route::get('{representative}', [RepresentativeController::class, 'show'])->whereNumber('representative')->name('show');
     Route::match(['put', 'patch'], '{representative}', [RepresentativeController::class, 'update'])->whereNumber('representative')->name('update');
+    Route::delete('{representative}', [RepresentativeController::class, 'destroy'])->whereNumber('representative')->name('destroy');
 });
 
 Route::prefix('customers')->name('customers.')->group(function () {
@@ -118,6 +124,7 @@ Route::prefix('customers')->name('customers.')->group(function () {
     Route::post('/', [CustomerController::class, 'store'])->name('store');
     Route::get('{customer}', [CustomerController::class, 'show'])->whereNumber('customer')->name('show');
     Route::match(['put', 'patch'], '{customer}', [CustomerController::class, 'update'])->whereNumber('customer')->name('update');
+    Route::delete('{customer}', [CustomerController::class, 'destroy'])->whereNumber('customer')->name('destroy');
 });
 
 Route::prefix('distributions')->name('distributions.')->group(function () {
@@ -139,6 +146,8 @@ Route::prefix('recoveries')->middleware('feature:credit_sales')->name('recoverie
     Route::get('/', [RecoveryController::class, 'index'])->name('index');
     Route::post('/', [RecoveryController::class, 'store'])->name('store');
     Route::get('{recovery}', [RecoveryController::class, 'show'])->whereNumber('recovery')->name('show');
+    Route::match(['put', 'patch'], '{recovery}', [RecoveryController::class, 'update'])->whereNumber('recovery')->name('update');
+    Route::delete('{recovery}', [RecoveryController::class, 'destroy'])->whereNumber('recovery')->name('destroy');
 });
 
 Route::prefix('sync')->middleware('feature:offline_sync')->name('sync.')->group(function () {
@@ -151,6 +160,7 @@ Route::prefix('commission-rules')->middleware('feature:commission')->name('commi
     Route::post('/', [CommissionRuleController::class, 'store'])->name('store');
     Route::get('{rule}', [CommissionRuleController::class, 'show'])->whereNumber('rule')->name('show');
     Route::match(['put', 'patch'], '{rule}', [CommissionRuleController::class, 'update'])->whereNumber('rule')->name('update');
+    Route::delete('{rule}', [CommissionRuleController::class, 'destroy'])->whereNumber('rule')->name('destroy');
 });
 
 Route::prefix('expenses')->middleware('feature:expenses')->name('expenses.')->group(function () {
@@ -158,6 +168,7 @@ Route::prefix('expenses')->middleware('feature:expenses')->name('expenses.')->gr
     Route::post('/', [ExpenseController::class, 'store'])->name('store');
     Route::get('{expense}', [ExpenseController::class, 'show'])->whereNumber('expense')->name('show');
     Route::match(['put', 'patch'], '{expense}', [ExpenseController::class, 'update'])->whereNumber('expense')->name('update');
+    Route::delete('{expense}', [ExpenseController::class, 'destroy'])->whereNumber('expense')->name('destroy');
 });
 
 Route::get('representatives/{representative}/account', [RepresentativeAccountController::class, 'show'])
@@ -167,6 +178,8 @@ Route::prefix('settlements')->middleware('feature:settlements')->name('settlemen
     Route::get('/', [SettlementController::class, 'index'])->name('index');
     Route::post('/', [SettlementController::class, 'store'])->name('store');
     Route::get('{settlement}', [SettlementController::class, 'show'])->whereNumber('settlement')->name('show');
+    Route::match(['put', 'patch'], '{settlement}', [SettlementController::class, 'update'])->whereNumber('settlement')->name('update');
+    Route::delete('{settlement}', [SettlementController::class, 'destroy'])->whereNumber('settlement')->name('destroy');
 });
 
 Route::get('reports/profit-loss', [ProfitLossController::class, 'show'])->middleware('feature:profit_reports')->name('reports.profit-loss');

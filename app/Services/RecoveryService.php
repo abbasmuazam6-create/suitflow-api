@@ -96,4 +96,32 @@ class RecoveryService
 
         return [$recovery, true];
     }
+
+    /**
+     * Change the amount, date or note of a recovery. The new amount cannot be
+     * more than the customer owed before this recovery was taken.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function update(int $id, array $data, ?int $own): Recovery
+    {
+        $recovery = $this->find($id, $own);
+
+        if (isset($data['amount'])) {
+            $owedBefore = $this->accounts->balance((int) $recovery->customer_id) + $recovery->amount;
+
+            if ((int) $data['amount'] > $owedBefore) {
+                throw ValidationException::withMessages(['amount' => ["The amount is more than the customer owed ({$owedBefore})."]]);
+            }
+        }
+
+        $recovery->fill($data)->save();
+
+        return $recovery;
+    }
+
+    public function delete(int $id, ?int $own): void
+    {
+        $this->find($id, $own)->delete();
+    }
 }

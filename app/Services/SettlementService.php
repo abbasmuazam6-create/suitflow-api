@@ -7,6 +7,7 @@ use App\Models\Settlement;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Settling up with a representative: the cash they hand over and the
@@ -55,5 +56,27 @@ class SettlementService
         ]);
 
         return $this->find($settlement->getKey(), null);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function update(int $id, array $data): Settlement
+    {
+        $settlement = $this->find($id, null);
+        $settlement->fill($data);
+
+        if ($settlement->cash_received + $settlement->commission_paid <= 0) {
+            throw ValidationException::withMessages(['cash_received' => ['Enter the cash received or the commission paid.']]);
+        }
+
+        $settlement->save();
+
+        return $this->find($id, null);
+    }
+
+    public function delete(int $id): void
+    {
+        $this->find($id, null)->delete();
     }
 }

@@ -55,4 +55,14 @@ class ProductionStageService extends CrudService
     {
         return 'position';
     }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function dependents(): array
+    {
+        return [
+            'batch_stage_entries' => 'production_stage_id',
+        ];
+    }
 }

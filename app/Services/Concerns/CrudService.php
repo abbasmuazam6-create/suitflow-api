@@ -6,6 +6,8 @@ use App\Support\LikePattern;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Plain create, read, update and list for a tenant model. Every query goes
@@ -99,6 +101,38 @@ abstract class CrudService
     {
         // Reload so columns left to their database default are filled in.
         return ($this->model())::query()->create($data)->refresh();
+    }
+
+    /**
+     * Other tables that point at this record, as `table => column`. A record
+     * that is already used cannot be deleted (it can be disabled instead).
+     *
+     * @return array<string, string>
+     */
+    protected function dependents(): array
+    {
+        return [];
+    }
+
+    /**
+     * @param  TModel  $model
+     */
+    public function delete(Model $model): void
+    {
+        $this->guardDelete($model, $this->dependents());
+        $model->delete();
+    }
+
+    /**
+     * @param  array<string, string>  $dependents
+     */
+    protected function guardDelete(Model $model, array $dependents): void
+    {
+        foreach ($dependents as $table => $column) {
+            if (DB::table($table)->where($column, $model->getKey())->exists()) {
+                throw ValidationException::withMessages(['id' => ['This record is already used elsewhere, so it cannot be deleted. Disable it instead if you no longer need it.']]);
+            }
+        }
     }
 
     /**

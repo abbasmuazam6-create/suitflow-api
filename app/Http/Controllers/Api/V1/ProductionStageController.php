@@ -13,6 +13,7 @@ use App\Support\Access\Permissions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 class ProductionStageController extends Controller
 {
@@ -45,5 +46,13 @@ class ProductionStageController extends Controller
     public function update(UpdateProductionStageRequest $request, int $stage): ProductionStageResource
     {
         return new ProductionStageResource($this->service->update($this->service->find($stage), $request->validated()));
+    }
+
+    public function destroy(Request $request, int $stage): Response
+    {
+        $this->allow($request, Permissions::PRODUCTION_CONFIGURE);
+        $this->service->delete($this->service->find($stage));
+
+        return response()->noContent();
     }
 }

@@ -13,6 +13,7 @@ use App\Support\Access\Permissions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 class SupplierController extends Controller
 {
@@ -45,5 +46,13 @@ class SupplierController extends Controller
     public function update(UpdateSupplierRequest $request, int $supplier): SupplierResource
     {
         return new SupplierResource($this->service->update($this->service->find($supplier), $request->validated()));
+    }
+
+    public function destroy(Request $request, int $supplier): Response
+    {
+        $this->allow($request, Permissions::SUPPLIERS_MANAGE);
+        $this->service->delete($this->service->find($supplier));
+
+        return response()->noContent();
     }
 }

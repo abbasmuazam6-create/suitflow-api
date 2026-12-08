@@ -19,4 +19,14 @@ class CommissionRuleService extends CrudService
     {
         return ['name'];
     }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function dependents(): array
+    {
+        return [
+            'representatives' => 'commission_rule_id',
+        ];
+    }
 }
