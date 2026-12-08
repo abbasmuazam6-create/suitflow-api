@@ -148,6 +148,14 @@ roadmap tick-boxes.
   without a customer is a 422 on `payment_type`). A recovery is refused when the
   customer owes nothing or the amount is more than they owe;
   `GET /customers?owing=1` lists only customers who owe.
+- Delete (`DELETE path/{id}`, 204) exists for suppliers, fabrics, products,
+  villages, representatives, customers, commission rules, expenses, production
+  stages, recoveries and settlements, with the same permission as editing
+  (recoveries and settlements: `accounts.manage`). A record other tables point at
+  is a 422 on `id` (`CrudService::dependents()`); disable it instead. Recoveries
+  and settlements can also be edited (amount, date, note; not the customer or
+  representative). Sales, purchases, distributions and batches move stock, so
+  they have no edit or delete yet.
 - A return refund cannot be below what the customer already paid for those
   suits; the default refund is that minimum (`SaleService::recordReturn`).
 - `GET /dashboard` returns only the blocks the user may see (sales today, month,
