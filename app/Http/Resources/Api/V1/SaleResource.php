@@ -20,7 +20,7 @@ class SaleResource extends JsonResource
             'id' => $this->id,
             'client_uuid' => $this->client_uuid,
             'customer_id' => $this->customer_id,
-            'customer' => $this->whenLoaded('customer', fn () => ['id' => $this->customer->id, 'name' => $this->customer->name]),
+            'customer' => $this->whenLoaded('customer', fn () => $this->customer === null ? null : ['id' => $this->customer->id, 'name' => $this->customer->name]),
             'representative_id' => $this->representative_id,
             'sold_on' => $this->sold_on?->toDateString(),
             'payment_type' => $this->payment_type,

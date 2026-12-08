@@ -20,6 +20,7 @@ class ListCustomersRequest extends FormRequest
         return [
             'q' => ['sometimes', 'nullable', 'string', 'max:100'],
             'is_active' => ['sometimes', 'nullable', 'boolean'],
+            'owing' => ['sometimes', 'nullable', 'boolean'],
             'village_id' => ['sometimes', 'nullable', 'integer'],
             'representative_id' => ['sometimes', 'nullable', 'integer'],
             'per_page' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:100'],

@@ -17,7 +17,10 @@ use Illuminate\Validation\ValidationException;
  */
 class RecoveryService
 {
-    public function __construct(private readonly TenantContext $tenant) {}
+    public function __construct(
+        private readonly TenantContext $tenant,
+        private readonly CustomerAccountService $accounts,
+    ) {}
 
     /**
      * @param  array<string, mixed>  $filters
@@ -59,6 +62,16 @@ class RecoveryService
 
         if ($own !== null && (int) $customer->representative_id !== $own) {
             throw ValidationException::withMessages(['customer_id' => ['This customer is not yours.']]);
+        }
+
+        $due = $this->accounts->balance($customer->getKey());
+
+        if ($due <= 0) {
+            throw ValidationException::withMessages(['customer_id' => ['This customer owes nothing, so there is nothing to recover.']]);
+        }
+
+        if ((int) $data['amount'] > $due) {
+            throw ValidationException::withMessages(['amount' => ["The amount is more than the customer owes ({$due})."]]);
         }
 
         try {

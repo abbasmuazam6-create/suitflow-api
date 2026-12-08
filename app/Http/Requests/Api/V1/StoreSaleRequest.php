@@ -25,7 +25,8 @@ class StoreSaleRequest extends FormRequest
     {
         return [
             'client_uuid' => ['nullable', 'string', 'max:64'],
-            'customer_id' => ['required', 'integer', $this->existsInBusiness('customers')],
+            // Left out for a walk-in sale (cash only).
+            'customer_id' => ['nullable', 'integer', $this->existsInBusiness('customers')],
             'representative_id' => ['nullable', 'integer', $this->existsInBusiness('representatives')],
             'sold_on' => ['required', 'date'],
             'payment_type' => ['required', Rule::in([Sale::CASH, Sale::CREDIT])],

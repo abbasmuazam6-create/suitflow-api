@@ -87,6 +87,10 @@ class SaleService
 
         if ($credit) {
             $this->tenant->requireFeature(Features::CREDIT_SALES);
+
+            if (($data['customer_id'] ?? null) === null) {
+                throw ValidationException::withMessages(['payment_type' => ['A walk-in sale (no customer) must be paid in cash. Choose a customer for a credit sale.']]);
+            }
         }
 
         if ($discount > 0) {
@@ -115,10 +119,11 @@ class SaleService
      */
     private function store(array $data, User $user, ?int $own, bool $credit, int $discount): Sale
     {
-        $customer = Customer::query()->findOrFail((int) $data['customer_id']);
+        // No customer means a walk-in sale, which is always cash.
+        $customer = ($data['customer_id'] ?? null) === null ? null : Customer::query()->findOrFail((int) $data['customer_id']);
         $repId = $own ?? ($data['representative_id'] ?? null);
 
-        if ($own !== null && (int) $customer->representative_id !== $own) {
+        if ($customer !== null && $own !== null && (int) $customer->representative_id !== $own) {
             throw ValidationException::withMessages(['customer_id' => ['This customer is not yours.']]);
         }
 
@@ -151,7 +156,7 @@ class SaleService
             throw ValidationException::withMessages(['paid' => ['The amount paid must be between 0 and the total.']]);
         }
 
-        if ($credit && $this->tenant->featureEnabled(Features::CREDIT_LIMITS) && $customer->credit_limit !== null) {
+        if ($credit && $customer !== null && $this->tenant->featureEnabled(Features::CREDIT_LIMITS) && $customer->credit_limit !== null) {
             if ($this->accounts->balance($customer->getKey()) + ($total - $paid) > $customer->credit_limit) {
                 throw ValidationException::withMessages(['customer_id' => ['This sale is over the customer\'s credit limit.']]);
             }
@@ -159,7 +164,7 @@ class SaleService
 
         $sale = Sale::query()->create([
             'client_uuid' => $data['client_uuid'] ?? null,
-            'customer_id' => $customer->getKey(),
+            'customer_id' => $customer?->getKey(),
             'representative_id' => $repId,
             'sold_on' => $data['sold_on'],
             'payment_type' => $credit ? Sale::CREDIT : Sale::CASH,

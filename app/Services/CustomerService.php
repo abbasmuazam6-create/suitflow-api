@@ -36,6 +36,12 @@ class CustomerService extends CrudService
             }
         }
 
+        // Only customers who owe money (used when picking whom to collect from).
+        if (! empty($filters['owing'])) {
+            $balances = $this->accounts->balances(Customer::query()->pluck('id')->map(fn ($id) => (int) $id)->all());
+            $query->whereIn('id', array_keys(array_filter($balances, fn (int $b) => $b > 0)));
+        }
+
         if (($filters['own_representative_id'] ?? null) !== null) {
             $query->where('representative_id', $filters['own_representative_id']);
         }

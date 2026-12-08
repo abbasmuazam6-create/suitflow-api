@@ -144,6 +144,10 @@ roadmap tick-boxes.
 - Sales and distributions pick suits with `StockService::lockSelection`: `ids`,
   `barcodes` or `lines[{product_id, quantity}]` (oldest stock first). Barcodes
   are optional; `GET stock-items/labels?ids=1,2,3` needs `barcode_labels`.
+- A sale without `customer_id` is a walk-in sale: cash only (a credit sale
+  without a customer is a 422 on `payment_type`). A recovery is refused when the
+  customer owes nothing or the amount is more than they owe;
+  `GET /customers?owing=1` lists only customers who owe.
 - A return refund cannot be below what the customer already paid for those
   suits; the default refund is that minimum (`SaleService::recordReturn`).
 - `GET /dashboard` returns only the blocks the user may see (sales today, month,

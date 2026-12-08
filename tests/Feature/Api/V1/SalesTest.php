@@ -197,7 +197,7 @@ class SalesTest extends TestCase
     {
         [$one] = $this->stock($this->a, 1);
         $this->as($this->adminA);
-        $customer = $this->customer();
+        $customer = $this->customer(['opening_balance' => 100]);
 
         $first = $this->sell($customer, $one, ['client_uuid' => 'abc-1'])->assertCreated()->json('data.id');
         $this->sell($customer, $one, ['client_uuid' => 'abc-1'])->assertOk()->assertJsonPath('data.id', $first);
@@ -229,7 +229,7 @@ class SalesTest extends TestCase
     {
         [$itemA] = $this->stock($this->a, 1);
         $this->as($this->adminA);
-        $customerA = $this->customer();
+        $customerA = $this->customer(['opening_balance' => 100]);
         $sale = $this->sell($customerA, $itemA)->assertCreated()->json('data.id');
         $recovery = $this->postJson('/api/v1/recoveries', ['customer_id' => $customerA, 'amount' => 10, 'received_on' => '2026-12-05'])->json('data.id');
 
@@ -298,5 +298,44 @@ class SalesTest extends TestCase
         $this->a->save();
 
         $this->assertFalse($this->a->fresh()->featureEnabled(Features::SALE_RECEIPTS));
+    }
+
+    public function test_a_sale_without_a_customer_is_a_cash_walk_in_sale(): void
+    {
+        [$one, $two] = $this->stock($this->a, 2);
+        $this->as($this->adminA);
+
+        $this->postJson('/api/v1/sales', ['sold_on' => '2026-12-04', 'payment_type' => 'cash', 'barcodes' => [$one->barcode]])
+            ->assertCreated()->assertJsonPath('data.customer_id', null)->assertJsonPath('data.due', 0);
+
+        $this->postJson('/api/v1/sales', ['sold_on' => '2026-12-04', 'payment_type' => 'credit', 'paid' => 100, 'barcodes' => [$two->barcode]])
+            ->assertUnprocessable()->assertJsonValidationErrors('payment_type');
+
+        $this->getJson('/api/v1/sales')->assertOk()->assertJsonCount(1, 'data');
+    }
+
+    public function test_recovery_needs_a_customer_who_owes_and_not_more_than_owed(): void
+    {
+        $this->as($this->adminA);
+        $clear = $this->customer();
+        $owing = $this->customer(['name' => 'Owes', 'opening_balance' => 500]);
+
+        $this->postJson('/api/v1/recoveries', ['customer_id' => $clear, 'amount' => 100, 'received_on' => '2026-12-05'])
+            ->assertUnprocessable()->assertJsonValidationErrors('customer_id');
+        $this->postJson('/api/v1/recoveries', ['customer_id' => $owing, 'amount' => 501, 'received_on' => '2026-12-05'])
+            ->assertUnprocessable()->assertJsonValidationErrors('amount');
+        $this->postJson('/api/v1/recoveries', ['customer_id' => $owing, 'amount' => 500, 'received_on' => '2026-12-05'])->assertCreated();
+        $this->postJson('/api/v1/recoveries', ['customer_id' => $owing, 'amount' => 1, 'received_on' => '2026-12-05'])
+            ->assertUnprocessable()->assertJsonValidationErrors('customer_id');
+    }
+
+    public function test_customers_can_be_listed_by_who_owes(): void
+    {
+        $this->as($this->adminA);
+        $this->customer();
+        $owing = $this->customer(['name' => 'Owes', 'opening_balance' => 500]);
+
+        $this->getJson('/api/v1/customers')->assertJsonCount(2, 'data');
+        $this->getJson('/api/v1/customers?owing=1')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $owing);
     }
 }

@@ -114,7 +114,7 @@ class SyncService
             abort_unless($user->can(Permissions::SALES_CREATE), 403, 'You do not have permission to sell.');
             $data = Validator::make($data, [
                 'client_uuid' => ['required', 'string', 'max:64'],
-                'customer_id' => ['required', 'integer', $inBusiness('customers')],
+                'customer_id' => ['nullable', 'integer', $inBusiness('customers')],
                 'representative_id' => ['nullable', 'integer', $inBusiness('representatives')],
                 'sold_on' => ['required', 'date'],
                 'payment_type' => ['required', Rule::in([Sale::CASH, Sale::CREDIT])],
