@@ -59,6 +59,9 @@ roadmap tick-boxes.
   `user`. `POST /api/v1/auth/logout` revokes the current token.
   `GET /api/v1/auth/me` returns `{data: user}`. Wrong credentials 422; disabled
   user or suspended business 403.
+- Sign-in lookup (`AuthService::findUser`): anything with an `@` is an email
+  (dotless ones like `ali@shop` included), otherwise a phone; a Pakistani number
+  matches in any of `0300…`, `92300…` and `+92300…`.
 - The first super admin comes from `php artisan db:seed --class=SuperAdminSeeder`,
   reading `SUPER_ADMIN_NAME`, `SUPER_ADMIN_EMAIL`, `SUPER_ADMIN_PASSWORD` from
   `.env` via `config/suitflow.php`. Never commit real values.

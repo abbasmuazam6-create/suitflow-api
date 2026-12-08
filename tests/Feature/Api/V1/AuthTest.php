@@ -62,6 +62,24 @@ class AuthTest extends TestCase
             ->assertJsonPath('user.phone', '+923001234567');
     }
 
+    public function test_a_phone_matches_whichever_pakistani_format_was_used(): void
+    {
+        $this->user($this->business(), ['email' => null, 'phone' => '0300-1234567']);
+
+        foreach (['03001234567', '+92 300 1234567', '923001234567'] as $login) {
+            $this->postJson('/api/v1/auth/login', ['login' => $login, 'password' => 'secret-pass'])
+                ->assertOk();
+        }
+    }
+
+    public function test_an_email_without_a_dot_can_log_in(): void
+    {
+        $this->user($this->business(), ['email' => 'ali@shop']);
+
+        $this->postJson('/api/v1/auth/login', ['login' => 'Ali@Shop', 'password' => 'secret-pass'])
+            ->assertOk();
+    }
+
     public function test_wrong_password_is_rejected(): void
     {
         $this->user($this->business());
