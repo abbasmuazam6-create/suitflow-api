@@ -33,6 +33,12 @@
 - [x] App: refresh button and pull to refresh on every page, quick-add (+)
       next to linked fields, ledger screen with PDF statement, bulk barcode
       label printing (PDF), detailed dashboard home
+- [x] Second round: limits and safeguards (API rate limit, ordered date ranges,
+      input caps in the app), date and quick filters on lists, bordered PDF for
+      every report, optional sale receipts (`sale_receipts` option), animated
+      sign-in screen, form and dashboard polish
+- [ ] Fabric module: confirm needs with the client (rolls, colours, outside
+      workers, low-stock warning) before building more
 - [ ] Second testing round fixes (owner's list)
 - [ ] Notifications (events to confirm: stock issued to a representative,
       payment or settlement recorded)

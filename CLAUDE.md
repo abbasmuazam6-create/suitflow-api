@@ -151,6 +151,14 @@ roadmap tick-boxes.
   receivables and top debtors, recoveries, expenses, purchases, representatives,
   production, customers). Keep it permission-scoped.
 
+## Safeguards
+
+- Every list that takes `from` and `to` requires `to` on or after `from`.
+- `throttleApi()` with the `api` limiter: 240 requests a minute per signed-in
+  person (or address). Login keeps its own stricter limit.
+- Request rules cap strings, amounts (9,000,000,000,000) and list sizes; keep
+  adding a `max` to every new field.
+
 ## Tests and style
 
 - A feature test for every endpoint, and a tenancy test for every tenant model
