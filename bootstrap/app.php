@@ -22,6 +22,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'feature' => EnsureFeatureEnabled::class,
         ]);
 
+        $middleware->throttleApi();
+
         // The platform dashboard is a web page: guests go to its sign-in page,
         // and signed-in people skip it. API requests still get a 401 as JSON.
         $middleware->redirectGuestsTo(fn (Request $request) => route('platform.login'));

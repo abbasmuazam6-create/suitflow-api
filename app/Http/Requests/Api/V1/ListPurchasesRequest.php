@@ -26,7 +26,7 @@ class ListPurchasesRequest extends FormRequest
             'supplier_id' => ['sometimes', 'nullable', 'integer', $this->existsInBusiness('suppliers')],
             'kind' => ['sometimes', 'nullable', Rule::in([Purchase::FABRIC, Purchase::FINISHED])],
             'from' => ['sometimes', 'nullable', 'date'],
-            'to' => ['sometimes', 'nullable', 'date'],
+            'to' => ['sometimes', 'nullable', 'date', 'after_or_equal:from'],
             'per_page' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:100'],
         ];
     }

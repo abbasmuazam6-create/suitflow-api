@@ -24,7 +24,7 @@ class ListSalesRequest extends FormRequest
             'representative_id' => ['sometimes', 'nullable', 'integer'],
             'payment_type' => ['sometimes', 'nullable', Rule::in([Sale::CASH, Sale::CREDIT])],
             'from' => ['sometimes', 'nullable', 'date'],
-            'to' => ['sometimes', 'nullable', 'date'],
+            'to' => ['sometimes', 'nullable', 'date', 'after_or_equal:from'],
             'per_page' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:100'],
         ];
     }

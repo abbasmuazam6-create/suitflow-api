@@ -51,6 +51,12 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // 5 login attempts per minute for the same login name from the same address.
+        // A steady ceiling per signed-in person (or address) so one runaway
+        // client cannot slow the service down for everyone else.
+        RateLimiter::for('api', function (Request $request) {
+            return Limit::perMinute(240)->by($request->user()?->getAuthIdentifier() ?: $request->ip());
+        });
+
         RateLimiter::for('login', function (Request $request) {
             return Limit::perMinute(5)->by(
                 Str::lower((string) $request->input('login')).'|'.$request->ip(),

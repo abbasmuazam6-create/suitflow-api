@@ -277,4 +277,26 @@ class SalesTest extends TestCase
         $this->postJson("/api/v1/sales/$sale/returns", ['returned_on' => '2026-12-06', 'sale_item_ids' => [$line]])->assertCreated();
         $this->getJson('/api/v1/stock-items')->assertJsonCount(1, 'data')->assertJsonPath('data.0.status', 'with_representative');
     }
+
+    public function test_a_list_refuses_an_end_date_before_the_start_date(): void
+    {
+        $this->actingAs($this->adminA, 'sanctum');
+
+        $this->getJson('/api/v1/sales?from=2026-12-10&to=2026-12-01')
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('to');
+
+        $this->getJson('/api/v1/sales?from=2026-12-01&to=2026-12-10')->assertOk();
+    }
+
+    public function test_the_sale_receipts_option_can_be_switched_off(): void
+    {
+        $this->assertArrayHasKey(Features::SALE_RECEIPTS, Features::catalogue());
+        $this->assertTrue($this->a->featureEnabled(Features::SALE_RECEIPTS));
+
+        $this->a->setFeature(Features::SALE_RECEIPTS, false);
+        $this->a->save();
+
+        $this->assertFalse($this->a->fresh()->featureEnabled(Features::SALE_RECEIPTS));
+    }
 }

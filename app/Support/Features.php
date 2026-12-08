@@ -30,6 +30,8 @@ final class Features
 
     public const SALE_RETURNS = 'sale_returns';
 
+    public const SALE_RECEIPTS = 'sale_receipts';
+
     public const CREDIT_LIMITS = 'credit_limits';
 
     public const OFFLINE_SYNC = 'offline_sync';
@@ -101,6 +103,11 @@ final class Features
                 'group' => 'Sales',
                 'label' => 'Sale returns',
                 'description' => 'Take back a suit from a customer and refund or credit them.',
+            ],
+            self::SALE_RECEIPTS => [
+                'group' => 'Sales',
+                'label' => 'Sale receipts',
+                'description' => 'Print or share a receipt for a sale.',
             ],
             self::OFFLINE_SYNC => [
                 'group' => 'Sales',

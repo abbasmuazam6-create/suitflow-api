@@ -21,7 +21,7 @@ class ListRecoveriesRequest extends FormRequest
             'customer_id' => ['sometimes', 'nullable', 'integer'],
             'representative_id' => ['sometimes', 'nullable', 'integer'],
             'from' => ['sometimes', 'nullable', 'date'],
-            'to' => ['sometimes', 'nullable', 'date'],
+            'to' => ['sometimes', 'nullable', 'date', 'after_or_equal:from'],
             'per_page' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:100'],
         ];
     }

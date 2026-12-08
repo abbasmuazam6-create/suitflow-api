@@ -121,7 +121,7 @@ roadmap tick-boxes.
 
 ## Business options and modules (done)
 
-- Per-business options (`App\Support\Features`, 17 keys, default on) are switched
+- Per-business options (`App\Support\Features`, 18 keys, default on) are switched
   by the super admin and exposed in `/auth/me` as `business.features`. Guard
   routes with `feature:<key>` or `TenantContext::requireFeature()`. See
   `docs/02-architecture.md` for the module list.
