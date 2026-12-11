@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\Admin\BusinessController as AdminBusinessController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\BusinessProfileController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\PermissionController;
 use App\Http\Controllers\Api\V1\RoleController;
@@ -60,6 +61,12 @@ Route::middleware(['auth:sanctum', 'tenant'])->group(function () {
     Route::post('users/{user}/disable', [UserController::class, 'disable'])->whereNumber('user')->name('users.disable');
     Route::post('users/{user}/enable', [UserController::class, 'enable'])->whereNumber('user')->name('users.enable');
     Route::put('users/{user}/roles', [UserRoleController::class, 'update'])->whereNumber('user')->name('users.roles.update');
+
+    Route::get('business', [BusinessProfileController::class, 'show'])->name('business.show');
+    Route::match(['put', 'patch'], 'business', [BusinessProfileController::class, 'update'])->name('business.update');
+    Route::get('business/logo', [BusinessProfileController::class, 'logo'])->name('business.logo');
+    Route::post('business/logo', [BusinessProfileController::class, 'storeLogo'])->name('business.logo.store');
+    Route::delete('business/logo', [BusinessProfileController::class, 'destroyLogo'])->name('business.logo.destroy');
 
     require __DIR__.'/modules.php';
 });

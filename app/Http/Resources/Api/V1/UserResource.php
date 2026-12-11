@@ -29,8 +29,7 @@ class UserResource extends JsonResource
             'business' => $this->whenLoaded(
                 'business',
                 fn ($business) => [
-                    'id' => $business->id,
-                    'name' => $business->name,
+                    ...$business->profile(),
                     'features' => $business->features(),
                 ],
             ),

@@ -185,6 +185,17 @@ roadmap tick-boxes.
 - Permissions: sales `sales.return`, purchases `purchases.create`,
   distributions `distribution.issue`, batches `production.manage`.
 
+## Business profile and logo (done)
+
+- `businesses` has `name`, `phone`, `email`, `address`, `city`, `tax_number`,
+  `footer_note`, `logo_path`, `logo_updated_at`. `Business::profile()` is the
+  one array the app and PDFs print; `/auth/me` carries it as `business` (with
+  `has_logo` and `logo_version`, which changes with the logo).
+- `GET /business` (any business user), `PUT /business` (`settings.manage`),
+  `GET|POST|DELETE /business/logo` (POST and DELETE need `settings.manage`).
+  The logo is a PNG or JPEG up to 1 MB on the private `local` disk, served only
+  through the API (`BusinessProfileService`); SVG is refused.
+
 ## Safeguards
 
 - Every list that takes `from` and `to` requires `to` on or after `from`.

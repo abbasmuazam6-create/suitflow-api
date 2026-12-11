@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * A tenant. Everything else in the system belongs to exactly one business.
  * Not tenant-scoped itself.
  */
-#[Fillable(['name', 'slug', 'phone', 'address', 'status', 'settings'])]
+#[Fillable(['name', 'slug', 'phone', 'email', 'address', 'city', 'tax_number', 'footer_note', 'status', 'settings'])]
 class Business extends Model
 {
     use SoftDeletes;
@@ -26,12 +26,40 @@ class Business extends Model
         return [
             'status' => BusinessStatus::class,
             'settings' => 'array',
+            'logo_updated_at' => 'datetime',
         ];
     }
 
     public function users(): HasMany
     {
         return $this->hasMany(User::class);
+    }
+
+    public function hasLogo(): bool
+    {
+        return $this->logo_path !== null;
+    }
+
+    /**
+     * What the app and PDFs print on their header: the business's own details.
+     *
+     * @return array<string, mixed>
+     */
+    public function profile(): array
+    {
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'phone' => $this->phone,
+            'email' => $this->email,
+            'address' => $this->address,
+            'city' => $this->city,
+            'tax_number' => $this->tax_number,
+            'footer_note' => $this->footer_note,
+            'has_logo' => $this->hasLogo(),
+            // Changes when the logo does, so the app knows to fetch it again.
+            'logo_version' => $this->logo_updated_at?->timestamp,
+        ];
     }
 
     public function isActive(): bool
