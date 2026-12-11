@@ -125,7 +125,14 @@ class DashboardService
 
         if ($user->can(Permissions::PRODUCTION_VIEW) && $this->tenant->featureEnabled(Features::MANUFACTURING)) {
             $open = ProductionBatch::query()->where('status', ProductionBatch::OPEN);
-            $data['production'] = ['open_batches' => (clone $open)->count(), 'planned_suits' => (int) (clone $open)->sum('planned_quantity')];
+            $done = ProductionBatch::query()->where('status', ProductionBatch::COMPLETED);
+            $data['production'] = [
+                'open_batches' => (clone $open)->count(),
+                'planned_suits' => (int) (clone $open)->sum('planned_quantity'),
+                // Finished suits made by completed batches.
+                'finished_total' => (int) (clone $done)->sum('good_quantity'),
+                'finished_month' => (int) (clone $done)->whereDate('completed_on', '>=', $monthStart)->sum('good_quantity'),
+            ];
         }
 
         return $data;
