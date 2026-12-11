@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Api\V1;
 
+use App\Models\Representative;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -32,6 +33,17 @@ class UserResource extends JsonResource
                     ...$business->profile(),
                     'features' => $business->features(),
                 ],
+            ),
+            // Sent where the business is loaded (sign-in and /auth/me, not user
+            // lists): the app turns on its offline
+            // queue for representatives. Looked up without the tenant scope
+            // (sign-in happens before one is set) but inside the user's business.
+            'representative_id' => $this->when(
+                $this->business_id !== null && $this->resource->relationLoaded('business'),
+                fn () => Representative::query()->withoutGlobalScopes()
+                    ->where('business_id', $this->business_id)
+                    ->where('user_id', $this->id)
+                    ->value('id'),
             ),
             'roles' => $access['roles'],
             'permissions' => $access['permissions'],

@@ -227,3 +227,9 @@ Follow `docs/03-roadmap.md`. Decided: Spatie roles with teams, Urdu and English
 from day one. Still to raise with the owner before the module that needs them:
 commission model, offline sync conflict rules, and credit sales / returns /
 stock write-offs.
+
+## Offline queue support (done)
+
+- `/auth/me` and login return `representative_id` for the signed-in user when
+  they are linked to a representative record (null otherwise); the app turns its
+  offline queue on for those users. See `docs/04-offline-sync.md`.

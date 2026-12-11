@@ -260,6 +260,7 @@ class SalesTest extends TestCase
         $otherCustomer = $this->customer(['name' => 'Other', 'representative_id' => $repOther]);
 
         $this->as($login);
+        $this->getJson('/api/v1/auth/me')->assertOk()->assertJsonPath('data.representative_id', $repMine);
         $this->sell($ownCustomer, $theirs)->assertUnprocessable()->assertJsonValidationErrors('items');
         $this->sell($ownCustomer, $warehouse)->assertUnprocessable()->assertJsonValidationErrors('items');
         $this->sell($otherCustomer, $mine)->assertUnprocessable()->assertJsonValidationErrors('customer_id');
