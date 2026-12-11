@@ -26,7 +26,7 @@
 - [x] Audit log
 - [ ] Notifications, hardening, deployment
 - [x] Flutter screens for every module (generic list, form, detail, reports)
-- [ ] Flutter offline database and sync queue (decisions and plan in `docs/04-offline-sync.md`)
+- [x] Flutter offline queue and saved lists (first version; see `docs/04-offline-sync.md`)
 - [x] First testing round: suits chosen by product and quantity (or barcodes
       when the business uses them), refund cannot be below what was paid,
       richer dashboard data
