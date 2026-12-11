@@ -161,6 +161,7 @@ roadmap tick-boxes.
   they go through `App\Services\ReversalService` (see below).
 - A return refund cannot be below what the customer already paid for those
   suits; the default refund is that minimum (`SaleService::recordReturn`).
+- Dashboard `production` also carries `finished_total` and `finished_month` (good suits of completed batches).
 - `GET /dashboard` returns only the blocks the user may see (sales today, month,
   7-day trend, payment split, top products, recent, stock and values,
   receivables and top debtors, recoveries, expenses, purchases, representatives,
